@@ -13,6 +13,7 @@ use App\Policies\RoomPolicy;
 use App\Policies\TenancyPolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
         // Modul 2 & 6: Pertahanan Berlapis (Strict Model Checks)
         // Mencegah N+1 Lazy Loading Query & Mass Assignment Silent Discard saat development
         Model::preventLazyLoading(!app()->isProduction());
