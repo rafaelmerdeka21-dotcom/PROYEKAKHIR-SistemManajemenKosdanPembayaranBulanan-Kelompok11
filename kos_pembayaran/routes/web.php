@@ -31,6 +31,7 @@ Route::middleware(['auth', 'account.active', 'role:resident'])->group(function (
         ->where('section', 'tagihan|pembayaran|laporan|profil')
         ->name('resident.section');
     Route::redirect('/akun-penghuni', '/penghuni/dashboard')->name('resident.account.legacy');
+    Route::redirect('/penghuni/dashboard/bukti', '/penghuni/pembayaran');
     Route::post('/penghuni/dashboard/bukti', [ResidentPortalController::class, 'uploadAccountProof'])
         ->middleware('throttle:10,1')
         ->name('resident.account.proofs.store');

@@ -12,9 +12,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Throwable;
 
 class ResidentPortalController extends Controller
@@ -175,9 +177,10 @@ class ResidentPortalController extends Controller
         }
 
         $storedPaths = [];
+        $hasFileDataColumn = Schema::hasColumn('payment_proofs', 'file_data');
 
         try {
-            DB::transaction(function () use ($validated, $tenancy, &$storedPaths): void {
+            DB::transaction(function () use ($validated, $tenancy, &$storedPaths, $hasFileDataColumn): void {
                 $payment = Payment::create([
                     'tenancy_id' => $tenancy->id,
                     'target_invoice_id' => $validated['invoice_id'],
@@ -190,39 +193,80 @@ class ResidentPortalController extends Controller
                 ]);
 
                 foreach ($validated['proofs'] as $proofFile) {
-                    $path = $proofFile->store('payment-proofs', 'local');
-                    if ($path === false) {
-                        throw new \RuntimeException('Bukti pembayaran gagal disimpan ke penyimpanan privat.');
+                    $mimeType = $proofFile->getMimeType() ?? 'application/octet-stream';
+                    $rawBytes = @file_get_contents($proofFile->getRealPath());
+                    $base64Data = $rawBytes !== false ? base64_encode($rawBytes) : null;
+
+                    $path = false;
+                    try {
+                        $path = $proofFile->store('payment-proofs', 'local');
+                    } catch (Throwable) {
+                        $path = false;
                     }
 
-                    $storedPaths[] = $path;
-                    $payment->proofs()->create([
+                    if ($path !== false) {
+                        $storedPaths[] = $path;
+                    } elseif ($hasFileDataColumn && $base64Data !== null) {
+                        $path = 'db:payment-proofs/'.Str::uuid().'.'.$this->extensionForMimeType($mimeType);
+                    } else {
+                        throw new \RuntimeException('Bukti pembayaran gagal disimpan ke penyimpanan.');
+                    }
+
+                    $proofAttributes = [
                         'file_path' => $path,
-                        'mime_type' => $proofFile->getMimeType() ?? 'application/octet-stream',
-                    ]);
+                        'mime_type' => $mimeType,
+                    ];
+
+                    if ($hasFileDataColumn && $base64Data !== null) {
+                        $proofAttributes['file_data'] = $base64Data;
+                    }
+
+                    $payment->proofs()->create($proofAttributes);
                 }
             });
         } catch (Throwable $exception) {
             foreach ($storedPaths as $path) {
-                Storage::disk('local')->delete($path);
+                try {
+                    Storage::disk('local')->delete($path);
+                } catch (Throwable) {
+                    // Ignore cleanup failure on read-only serverless filesystems.
+                }
             }
 
             throw $exception;
         }
 
         return redirect($redirectTo)
-            ->with('toast_success', 'Bukti diunggah. Menunggu konfirmasi pemilik atau petugas.');
+            ->with('toast_success', 'Bukti diunggah. Menunggu konfirmasi pemilik atau petugas.')
+            ->with('payment_submitted', [
+                'amount' => (int) $validated['amount'],
+                'paid_at' => $validated['paid_at'],
+                'period' => \App\Services\InvoiceService::formatIndonesianPeriod($targetInvoice->period),
+            ]);
     }
 
-    public function showProof(Payment $payment, PaymentProof $proof): StreamedResponse
+    public function showProof(Payment $payment, PaymentProof $proof): SymfonyResponse
     {
         abort_unless((int) $proof->payment_id === (int) $payment->id, 404);
         $payment->load('tenancy.room.property');
         Gate::authorize('view', $payment->tenancy);
 
+        $filename = 'bukti-pembayaran-'.$payment->id.'-'.$proof->id.'.'.$this->extensionForMimeType($proof->mime_type);
+
+        if (! empty($proof->file_data)) {
+            $binary = base64_decode($proof->file_data, true);
+            if ($binary !== false) {
+                return response($binary, 200, [
+                    'Content-Type' => $proof->mime_type,
+                    'Content-Disposition' => 'inline; filename="'.$filename.'"',
+                    'X-Content-Type-Options' => 'nosniff',
+                ]);
+            }
+        }
+
         return Storage::disk('local')->download(
             $proof->file_path,
-            'bukti-pembayaran-'.$payment->id.'-'.$proof->id.'.'.$this->extensionForMimeType($proof->mime_type),
+            $filename,
             ['X-Content-Type-Options' => 'nosniff'],
         );
     }

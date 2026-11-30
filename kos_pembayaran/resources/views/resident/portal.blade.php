@@ -308,6 +308,42 @@
             </div>
         </main>
     </div>
+    @if (session('payment_submitted'))
+        @php($submitted = session('payment_submitted'))
+        <div
+            x-data="{ open: true }"
+            x-show="open"
+            x-transition.opacity
+            @keydown.escape.window="open = false"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="payment-submitted-title"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+        >
+            <div @click.outside="open = false" class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xl">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                    <x-ui-icon name="check_circle" class="h-8 w-8" />
+                </div>
+                <h2 id="payment-submitted-title" class="mt-4 text-xl font-bold text-navy-900">Pembayaran Sudah Dikirim</h2>
+                <p class="mt-2 text-sm leading-6 text-slate-600">
+                    Bukti pembayaran sebesar <span class="font-semibold text-slate-900">Rp{{ number_format((int) ($submitted['amount'] ?? 0), 0, ',', '.') }}</span>
+                    @if (! empty($submitted['period']))
+                        untuk tagihan <span class="font-semibold text-slate-900">{{ $submitted['period'] }}</span>
+                    @endif
+                    telah diterima. Silakan tunggu pemilik atau petugas kos memvalidasi pembayaran Anda.
+                </p>
+                <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+                    <button
+                        type="button"
+                        @click="open = false"
+                        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-800 px-5 text-sm font-semibold text-white transition hover:bg-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800"
+                    >
+                        Mengerti, lihat riwayat
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
     @include('components.flash-toast')
 </body>
 </html>

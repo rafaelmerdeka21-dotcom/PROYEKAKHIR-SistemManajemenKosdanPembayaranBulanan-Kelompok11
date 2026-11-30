@@ -10,7 +10,12 @@ class PaymentProof extends Model
     protected $fillable = [
         'payment_id',
         'file_path',
+        'file_data',
         'mime_type',
+    ];
+
+    protected $hidden = [
+        'file_data',
     ];
 
     public function payment(): BelongsTo
