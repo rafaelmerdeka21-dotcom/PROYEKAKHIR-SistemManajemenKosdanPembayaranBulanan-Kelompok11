@@ -212,12 +212,12 @@
                     </div>
                     <div>
                         <label for="amount" class="block text-base font-semibold text-slate-800">Nominal transfer (Rp)</label>
-                        <input id="amount" name="amount" type="number" min="1000" step="1" value="{{ old('amount') }}" required inputmode="numeric" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 px-3 text-base text-slate-900">
+                        <input id="amount" name="amount" type="number" min="1000" step="1" value="{{ old('amount') }}" placeholder="Contoh: 850000" required inputmode="numeric" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400">
                         @error('amount')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="paid_at" class="block text-base font-semibold text-slate-800">Tanggal transfer</label>
-                        <input id="paid_at" name="paid_at" type="date" max="{{ now()->toDateString() }}" value="{{ old('paid_at', now()->toDateString()) }}" required class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 px-3 text-base text-slate-900">
+                        <input id="paid_at" name="paid_at" type="date" max="{{ now()->toDateString() }}" value="{{ old('paid_at', now()->toDateString()) }}" required class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900">
                         @error('paid_at')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
@@ -229,7 +229,7 @@
                     </div>
                     <div>
                         <label for="reference_note" class="block text-base font-semibold text-slate-800">Catatan (opsional)</label>
-                        <input id="reference_note" name="reference_note" type="text" maxlength="255" value="{{ old('reference_note') }}" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 px-3 text-base text-slate-900">
+                        <input id="reference_note" name="reference_note" type="text" maxlength="255" value="{{ old('reference_note') }}" placeholder="Contoh: Transfer dari rekening BCA a.n. Budi" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400">
                     </div>
                     <label class="flex items-start gap-3 text-sm text-slate-700">
                         <input type="checkbox" name="confirm_duplicate" value="1" @checked(old('confirm_duplicate')) class="mt-1 h-5 w-5 rounded border-slate-500 text-blue-800">
@@ -250,12 +250,12 @@
                 @csrf
                 <div>
                     <label for="report-subject" class="block text-base font-semibold text-slate-800">Judul laporan</label>
-                    <input id="report-subject" name="subject" type="text" maxlength="150" value="{{ old('subject') }}" required class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 px-3 text-base text-slate-900">
+                    <input id="report-subject" name="subject" type="text" maxlength="150" value="{{ old('subject') }}" placeholder="Contoh: Keran kamar mandi bocor" required class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400">
                     @error('subject')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="report-message" class="block text-base font-semibold text-slate-800">Pesan</label>
-                    <textarea id="report-message" name="message" rows="5" maxlength="5000" required class="mt-1 w-full rounded-lg border border-slate-400 px-3 py-2 text-base text-slate-900">{{ old('message') }}</textarea>
+                    <textarea id="report-message" name="message" rows="5" maxlength="5000" placeholder="Jelaskan detail kendala atau kebutuhan Anda..." required class="mt-1 w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400">{{ old('message') }}</textarea>
                     @error('message')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
                 <button type="submit" class="min-h-12 rounded-lg bg-blue-800 px-5 text-base font-semibold text-white hover:bg-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-800">Kirim laporan</button>
