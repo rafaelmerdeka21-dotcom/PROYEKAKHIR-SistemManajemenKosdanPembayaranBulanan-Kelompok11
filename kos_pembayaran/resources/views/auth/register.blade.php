@@ -1,54 +1,150 @@
 <x-guest-layout>
-    <div class="space-y-2 text-center">
-        <h1 class="text-2xl font-bold tracking-tight text-navy-900">Buat akun Penghuni</h1>
-        <p class="text-sm leading-6 text-slate-600">Buat akun Penghuni dan langsung buka dashboard. Informasi tagihan tampil saat akun terhubung dengan hunian.</p>
+    {{-- Heading --}}
+    <div class="auth-form-header">
+        <h1 class="auth-form-heading">Buat Akun Baru</h1>
+        <p class="auth-form-subtitle">Lengkapi data diri untuk mendaftar</p>
     </div>
 
     @if ($errors->any())
-        <div role="alert" class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div role="alert" class="auth-error-box">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">error</span>
             {{ $errors->first() }}
         </div>
     @endif
 
-    <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-5" x-data="{ showPassword: false }">
+    <form method="POST" action="{{ route('register') }}" class="auth-form" x-data="{ showPassword: false, showConfirm: false }">
         @csrf
 
-        <div class="space-y-2">
-            <label for="name" class="block text-sm font-semibold text-slate-700">Nama lengkap</label>
-            <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required autofocus
-                class="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20">
-            <x-input-error :messages="$errors->get('name')" class="text-sm text-red-700" />
+        {{-- Nama Lengkap --}}
+        <div class="auth-field">
+            <label for="name" class="auth-label">Nama Lengkap</label>
+            <div class="auth-input-wrapper">
+                <span class="auth-input-icon material-symbols-outlined" aria-hidden="true">person</span>
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    value="{{ old('name') }}"
+                    placeholder="Masukkan nama lengkap Anda"
+                    autocomplete="name"
+                    required
+                    autofocus
+                    class="auth-input auth-input--icon-left"
+                >
+            </div>
+            <x-input-error :messages="$errors->get('name')" class="auth-field-error" />
         </div>
 
-        <div class="space-y-2">
-            <label for="email" class="block text-sm font-semibold text-slate-700">Email</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" spellcheck="false" required
-                class="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20">
-            <x-input-error :messages="$errors->get('email')" class="text-sm text-red-700" />
+        {{-- Email --}}
+        <div class="auth-field">
+            <label for="email" class="auth-label">Email</label>
+            <div class="auth-input-wrapper">
+                <span class="auth-input-icon material-symbols-outlined" aria-hidden="true">mail</span>
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value="{{ old('email') }}"
+                    placeholder="Masukkan alamat email Anda"
+                    autocomplete="username"
+                    spellcheck="false"
+                    required
+                    class="auth-input auth-input--icon-left"
+                >
+            </div>
+            <x-input-error :messages="$errors->get('email')" class="auth-field-error" />
         </div>
 
-        <div class="space-y-2">
-            <label for="password" class="block text-sm font-semibold text-slate-700">Kata sandi</label>
-            <div class="relative">
-                <input id="password" name="password" :type="showPassword ? 'text' : 'password'" autocomplete="new-password" minlength="8" aria-describedby="password-help" required
-                    class="min-h-12 w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 pr-16 text-base text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20">
-                <button type="button" @click="showPassword = !showPassword" :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" :aria-pressed="showPassword" aria-controls="password"
-                    class="absolute inset-y-0 right-0 flex min-h-12 min-w-12 items-center justify-center rounded-r-lg px-3 text-blue-700 hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-                    <span class="material-symbols-outlined text-xl" aria-hidden="true" x-text="showPassword ? 'visibility_off' : 'visibility'">visibility</span>
+        {{-- No. WhatsApp --}}
+        <div class="auth-field">
+            <label for="whatsapp_number" class="auth-label">No. WhatsApp</label>
+            <div class="auth-input-wrapper">
+                <span class="auth-input-icon material-symbols-outlined" aria-hidden="true">phone</span>
+                <input
+                    id="whatsapp_number"
+                    name="whatsapp_number"
+                    type="tel"
+                    value="{{ old('whatsapp_number') }}"
+                    placeholder="Contoh: 08123456789"
+                    autocomplete="tel"
+                    class="auth-input auth-input--icon-left"
+                >
+            </div>
+            <x-input-error :messages="$errors->get('whatsapp_number')" class="auth-field-error" />
+        </div>
+
+        {{-- Password --}}
+        <div class="auth-field">
+            <label for="password" class="auth-label">Password</label>
+            <div class="auth-input-wrapper">
+                <span class="auth-input-icon material-symbols-outlined" aria-hidden="true">lock</span>
+                <input
+                    id="password"
+                    name="password"
+                    :type="showPassword ? 'text' : 'password'"
+                    placeholder="Buat password (min. 8 karakter)"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                    class="auth-input auth-input--icon-left auth-input--icon-right"
+                >
+                <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+                    :aria-pressed="showPassword"
+                    class="auth-eye-btn"
+                >
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true" x-text="showPassword ? 'visibility_off' : 'visibility'">visibility</span>
                 </button>
             </div>
-            <p id="password-help" class="text-xs text-slate-500">Gunakan minimal 8 karakter.</p>
-            <x-input-error :messages="$errors->get('password')" class="text-sm text-red-700" />
+            <x-input-error :messages="$errors->get('password')" class="auth-field-error" />
         </div>
 
-        <button type="submit" class="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 text-base font-semibold text-white transition hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
-            <span>Buat akun Penghuni</span>
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_forward</span>
+        {{-- Konfirmasi Password --}}
+        <div class="auth-field">
+            <label for="password_confirmation" class="auth-label">Konfirmasi Password</label>
+            <div class="auth-input-wrapper">
+                <span class="auth-input-icon material-symbols-outlined" aria-hidden="true">lock_reset</span>
+                <input
+                    id="password_confirmation"
+                    name="password_confirmation"
+                    :type="showConfirm ? 'text' : 'password'"
+                    placeholder="Ulangi password Anda"
+                    autocomplete="new-password"
+                    required
+                    class="auth-input auth-input--icon-left auth-input--icon-right"
+                >
+                <button
+                    type="button"
+                    @click="showConfirm = !showConfirm"
+                    :aria-label="showConfirm ? 'Sembunyikan konfirmasi' : 'Tampilkan konfirmasi'"
+                    :aria-pressed="showConfirm"
+                    class="auth-eye-btn"
+                >
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true" x-text="showConfirm ? 'visibility_off' : 'visibility'">visibility</span>
+                </button>
+            </div>
+            <x-input-error :messages="$errors->get('password_confirmation')" class="auth-field-error" />
+        </div>
+
+        {{-- Agreement checkbox --}}
+        <label class="flex cursor-pointer items-start gap-2.5 pt-0.5">
+            <input type="checkbox" required class="auth-checkbox mt-0.5 shrink-0">
+            <span class="text-xs leading-snug text-slate-700">
+                Saya menyetujui <span class="auth-link font-semibold">Syarat &amp; Ketentuan</span> yang berlaku
+            </span>
+        </label>
+
+        {{-- Submit --}}
+        <button type="submit" class="auth-btn-primary">
+            Daftar Sekarang
         </button>
     </form>
 
-    <p class="mt-5 text-center text-sm text-slate-600">
+    {{-- Footer --}}
+    <p class="auth-footer-text">
         Sudah punya akun?
-        <a href="{{ route('login') }}" class="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 hover:text-blue-900">Masuk</a>
+        <a href="{{ route('login') }}" class="auth-link font-semibold">Masuk</a>
     </p>
 </x-guest-layout>

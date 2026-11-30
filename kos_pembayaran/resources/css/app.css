@@ -758,3 +758,381 @@ html[data-theme="dark"] .mobile-tab-bar {
         transform: translateY(-0.45rem) scale(1);
     }
 }
+
+/* ==========================================================================
+   Auth Glassmorphism System (Login, Register, Forgot Password)
+   ========================================================================== */
+
+.auth-bg-page {
+    position: relative;
+    min-height: 100vh;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #1e293b;
+    background-image: url('/images/kos-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #0f172a;
+}
+
+.auth-bg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(
+        115deg,
+        rgb(15 23 42 / 36%) 0%,
+        rgb(15 23 42 / 14%) 52%,
+        rgb(15 23 42 / 28%) 100%
+    );
+    pointer-events: none;
+}
+
+.auth-main {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5rem;
+    padding: 1.5rem 1rem;
+}
+
+.auth-left-wrapper {
+    display: none;
+}
+
+.auth-glass-panel {
+    width: 100%;
+    max-width: 28.5rem;
+    border-radius: 1.75rem;
+    border: 1px solid rgb(255 255 255 / 62%);
+    background: rgb(255 255 255 / 68%);
+    padding: 2rem 1.75rem;
+    box-shadow:
+        0 24px 60px rgb(15 23 42 / 24%),
+        inset 0 1px 0 rgb(255 255 255 / 70%);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    animation: auth-panel-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 1024px) {
+    .auth-main {
+        justify-content: space-between;
+        align-items: stretch;
+        padding: 2rem 3.5rem;
+    }
+
+    .auth-left-wrapper {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+        flex: 1;
+        padding-bottom: 1rem;
+        animation: auth-panel-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-left-card {
+        max-width: 26rem;
+        border-radius: 1.25rem;
+        border: 1px solid rgb(255 255 255 / 26%);
+        background: rgb(15 23 42 / 46%);
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: 0 16px 40px rgb(15 23 42 / 26%);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    .auth-left-card__heading {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.45rem;
+        font-weight: 600;
+        line-height: 1.28;
+        letter-spacing: -0.01em;
+        color: #ffffff;
+        text-align: center;
+    }
+
+    .auth-left-card__sub {
+        margin-top: 0.55rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: rgb(255 255 255 / 88%);
+        text-align: center;
+    }
+
+    .auth-left-card__dots {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 1rem;
+        padding-left: 0.25rem;
+    }
+
+    .auth-dot {
+        display: inline-block;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background: rgb(255 255 255 / 55%);
+        transition: width 240ms ease, background-color 240ms ease;
+    }
+
+    .auth-dot--active {
+        width: 2.75rem;
+        background: #ffffff;
+    }
+
+    .auth-glass-panel {
+        align-self: center;
+        padding: 2.25rem 2.5rem;
+    }
+}
+
+.auth-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 9999px;
+    background: #18181b;
+    padding: 0.4rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgb(15 23 42 / 18%);
+}
+
+.auth-form-header {
+    margin-top: 1.25rem;
+    margin-bottom: 1.35rem;
+    text-align: center;
+}
+
+.auth-form-heading {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #111827;
+}
+
+.auth-form-subtitle {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #475569;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.auth-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.auth-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.auth-input-icon {
+    position: absolute;
+    left: 0.85rem;
+    font-size: 1.15rem !important;
+    color: #475569;
+    pointer-events: none;
+}
+
+.auth-input {
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.625rem;
+    border: 1px solid rgb(15 23 42 / 26%);
+    background: rgb(255 255 255 / 48%);
+    padding: 0.55rem 0.9rem;
+    font-size: 0.9rem;
+    color: #0f172a;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.auth-input::placeholder {
+    color: rgb(15 23 42 / 52%);
+}
+
+.auth-input:focus {
+    outline: none;
+    border-color: #18181b;
+    background: rgb(255 255 255 / 80%);
+    box-shadow: 0 0 0 3px rgb(24 24 27 / 12%);
+}
+
+.auth-input--icon-left {
+    padding-left: 2.55rem;
+}
+
+.auth-input--icon-right {
+    padding-right: 2.75rem;
+}
+
+.auth-eye-btn {
+    position: absolute;
+    right: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.5rem;
+    color: #475569;
+    transition: color 150ms ease, background-color 150ms ease;
+}
+
+.auth-eye-btn:hover {
+    color: #0f172a;
+    background: rgb(15 23 42 / 6%);
+}
+
+.auth-checkbox {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 0.25rem;
+    border: 1.5px solid rgb(15 23 42 / 40%);
+    accent-color: #18181b;
+    cursor: pointer;
+}
+
+.auth-btn-primary {
+    display: flex;
+    width: 100%;
+    min-height: 2.85rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    border-radius: 0.625rem;
+    background: #18181b;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgb(24 24 27 / 20%);
+    transition: background-color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+}
+
+.auth-btn-primary:hover {
+    background: #27272a;
+    box-shadow: 0 10px 24px rgb(24 24 27 / 26%);
+}
+
+.auth-btn-primary:active {
+    transform: translateY(1px);
+}
+
+.auth-btn-secondary {
+    display: flex;
+    width: 100%;
+    min-height: 2.7rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    border-radius: 0.625rem;
+    border: 1px solid rgb(15 23 42 / 18%);
+    background: rgb(255 255 255 / 55%);
+    padding: 0.55rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #1e293b;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.auth-btn-secondary:hover {
+    background: rgb(255 255 255 / 82%);
+    border-color: rgb(15 23 42 / 30%);
+}
+
+.auth-link {
+    color: #1e3a8a;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.auth-link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.auth-footer-text {
+    margin-top: 1.25rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: #334155;
+}
+
+.auth-helper-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+    text-align: center;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: #475569;
+}
+
+.auth-error-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    border-radius: 0.625rem;
+    border: 1px solid rgb(220 38 38 / 32%);
+    background: rgb(254 226 226 / 82%);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #991b1b;
+}
+
+.auth-field-error {
+    font-size: 0.78rem !important;
+    font-weight: 500;
+    color: #b91c1c !important;
+}
+
+@keyframes auth-panel-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-glass-panel,
+    .auth-left-wrapper {
+        animation: none;
+    }
+}
