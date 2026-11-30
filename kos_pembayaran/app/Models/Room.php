@@ -78,7 +78,7 @@ class Room extends Model
     public function photoUrl(): ?string
     {
         if ($this->hasCustomPhoto()) {
-            return Storage::disk('public')->url($this->photo_path);
+            return Storage::disk(config('filesystems.uploads.public'))->url($this->photo_path);
         }
 
         $defaultPhoto = $this->roomTypeDetails()['default_photo'] ?? null;

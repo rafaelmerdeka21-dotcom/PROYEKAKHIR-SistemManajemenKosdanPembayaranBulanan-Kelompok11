@@ -51,7 +51,7 @@ class RoomController extends Controller
     {
         $validated = $request->validated();
         $photoPath = $request->hasFile('photo')
-            ? $request->file('photo')->store('room-photos', 'public')
+            ? $request->file('photo')->store('room-photos', config('filesystems.uploads.public'))
             : null;
 
         Room::create([
@@ -78,13 +78,13 @@ class RoomController extends Controller
         $photoPath = $room->photo_path;
 
         if ($request->hasFile('photo')) {
-            $newPhotoPath = $request->file('photo')->store('room-photos', 'public');
+            $newPhotoPath = $request->file('photo')->store('room-photos', config('filesystems.uploads.public'));
             if ($photoPath) {
-                Storage::disk('public')->delete($photoPath);
+                Storage::disk(config('filesystems.uploads.public'))->delete($photoPath);
             }
             $photoPath = $newPhotoPath;
         } elseif ($request->boolean('remove_photo') && $photoPath) {
-            Storage::disk('public')->delete($photoPath);
+            Storage::disk(config('filesystems.uploads.public'))->delete($photoPath);
             $photoPath = null;
         }
 

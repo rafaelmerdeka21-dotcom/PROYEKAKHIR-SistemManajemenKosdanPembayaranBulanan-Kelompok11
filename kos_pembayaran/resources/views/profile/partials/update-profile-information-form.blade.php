@@ -19,7 +19,7 @@
         enctype="multipart/form-data"
         aria-labelledby="profile-information-title"
         class="mt-6 space-y-6"
-        x-data="{ profilePhotoPreview: @js($user->profile_photo_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($user->profile_photo_path) : null) }"
+        x-data="{ profilePhotoPreview: @js($user->profile_photo_path ? \Illuminate\Support\Facades\Storage::disk(config('filesystems.uploads.public'))->url($user->profile_photo_path) : null) }"
     >
         @csrf
         @method('patch')

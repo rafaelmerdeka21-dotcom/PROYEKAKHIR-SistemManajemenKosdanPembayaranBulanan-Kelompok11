@@ -223,7 +223,7 @@
                     <div>
                         <label for="proofs" class="block text-base font-semibold text-slate-800">Foto bukti transfer</label>
                         <input id="proofs" name="proofs[]" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple required aria-describedby="proof-help" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white p-2 text-base text-slate-800 file:mr-3 file:min-h-9 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:font-semibold file:text-blue-800">
-                        <p id="proof-help" class="mt-1 text-sm text-slate-600">Maksimal 3 foto. Jangan unggah gambar yang memuat informasi selain bukti pembayaran.</p>
+                        <p id="proof-help" class="mt-1 text-sm text-slate-600">Maksimal 3 foto, masing-masing maksimal {{ number_format(config('filesystems.uploads.max_kb') / 1024, 1, ',', '') }} MB. Jangan unggah gambar yang memuat informasi selain bukti pembayaran.</p>
                         @error('proofs')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                         @error('proofs.*')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>

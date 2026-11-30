@@ -28,6 +28,16 @@ return [
     |
     */
 
+    /*
+    | Disk untuk upload aplikasi (foto kamar, foto profil, bukti pembayaran).
+    | Lokal: biarkan default. Vercel (filesystem read-only): set ke 's3'.
+    */
+    'uploads' => [
+        'private' => env('PRIVATE_UPLOAD_DISK', 'local'),
+        'public' => env('PUBLIC_UPLOAD_DISK', 'public'),
+        'max_kb' => (int) env('UPLOAD_MAX_KB', 5120),
+    ],
+
     'disks' => [
 
         'local' => [
@@ -56,6 +66,21 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Bucket PUBLIK (foto kamar & foto profil). Bucket bukti pembayaran tetap privat ('s3').
+        's3_public' => [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
+            'bucket' => env('AWS_PUBLIC_BUCKET'),
+            'url' => env('AWS_PUBLIC_URL'),
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'visibility' => 'public',
             'throw' => false,
             'report' => false,
         ],

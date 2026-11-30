@@ -127,20 +127,24 @@ class ResidentPortalController extends Controller
 
     private function storeProof(Request $request, Tenancy $tenancy, string $redirectTo): RedirectResponse
     {
+        $maxKb = (int) config('filesystems.uploads.max_kb', 5120);
+        $maxLabel = $maxKb >= 1024 ? rtrim(rtrim(number_format($maxKb / 1024, 1, ',', ''), '0'), ',').' MB' : $maxKb.' KB';
+
         $validated = $request->validate([
             'invoice_id' => ['required', 'integer', 'exists:invoices,id'],
             'amount' => ['required', 'integer', 'min:1000'],
             'paid_at' => ['required', 'date', 'before_or_equal:today'],
             'reference_note' => ['nullable', 'string', 'max:255'],
             'proofs' => ['required', 'array', 'min:1', 'max:3'],
-            'proofs.*' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'proofs.*' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:'.$maxKb],
         ], [
             'amount.required' => 'Isi nominal pembayaran.',
             'paid_at.before_or_equal' => 'Tanggal pembayaran tidak boleh melewati hari ini.',
             'proofs.required' => 'Pilih setidaknya satu foto bukti transfer.',
             'proofs.max' => 'Maksimal 3 foto per pembayaran.',
             'proofs.*.mimes' => 'Foto harus berformat JPG atau PNG.',
-            'proofs.*.max' => 'Ukuran setiap foto maksimal 5 MB.',
+            'proofs.*.max' => 'Ukuran setiap foto maksimal '.$maxLabel.'.',
+            'proofs.*.uploaded' => 'Foto gagal diunggah. Pastikan ukuran tiap foto maksimal '.$maxLabel.'.',
         ]);
 
         if (! $tenancy->invoices()
@@ -190,7 +194,7 @@ class ResidentPortalController extends Controller
                 ]);
 
                 foreach ($validated['proofs'] as $proofFile) {
-                    $path = $proofFile->store('payment-proofs', 'local');
+                    $path = $proofFile->store('payment-proofs', config('filesystems.uploads.private'));
                     if ($path === false) {
                         throw new \RuntimeException('Bukti pembayaran gagal disimpan ke penyimpanan privat.');
                     }
@@ -204,7 +208,7 @@ class ResidentPortalController extends Controller
             });
         } catch (Throwable $exception) {
             foreach ($storedPaths as $path) {
-                Storage::disk('local')->delete($path);
+                Storage::disk(config('filesystems.uploads.private'))->delete($path);
             }
 
             throw $exception;
@@ -220,7 +224,7 @@ class ResidentPortalController extends Controller
         $payment->load('tenancy.room.property');
         Gate::authorize('view', $payment->tenancy);
 
-        return Storage::disk('local')->download(
+        return Storage::disk(config('filesystems.uploads.private'))->download(
             $proof->file_path,
             'bukti-pembayaran-'.$payment->id.'-'.$proof->id.'.'.$this->extensionForMimeType($proof->mime_type),
             ['X-Content-Type-Options' => 'nosniff'],
