@@ -1240,3 +1240,12 @@ html[data-theme="dark"] .tubelight-lamp__glow-md,
 html[data-theme="dark"] .tubelight-lamp__glow-sm {
     background-color: rgb(141 183 255 / 35%);
 }
+
+.landing-glass-band {
+    background-color: rgb(255 255 255 / 72%);
+    backdrop-filter: blur(8px);
+}
+
+html[data-theme="dark"] .landing-glass-band {
+    background-color: rgb(22 22 24 / 72%);
+}

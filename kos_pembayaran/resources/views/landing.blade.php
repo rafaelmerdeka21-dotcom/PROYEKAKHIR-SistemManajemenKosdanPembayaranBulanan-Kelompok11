@@ -19,7 +19,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="relative min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+    <canvas data-kinetic-grid class="pointer-events-none fixed inset-0 z-0 h-full w-full" aria-hidden="true"></canvas>
+
     <div data-app-loader class="app-loader" role="status" aria-live="polite" aria-label="Memuat KosKu" hidden>
         <div class="app-loader__content">
             <x-application-logo class="h-auto w-44" />
@@ -118,9 +120,8 @@
         </div>
     </nav>
 
-    <main id="main-content" tabindex="-1">
+    <main id="main-content" tabindex="-1" class="relative z-10">
         <section class="relative isolate overflow-hidden">
-            <div aria-hidden="true" class="landing-hero-background pointer-events-none absolute inset-0 -z-10"></div>
             <div
                 class="mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-8 lg:pb-24 lg:pt-24">
                 <div class="max-w-2xl">
@@ -219,7 +220,7 @@
             </div>
         </section>
 
-        <section id="fitur" class="border-y border-slate-200 bg-white py-16 sm:py-20">
+        <section id="fitur" class="landing-glass-band border-y border-slate-200/80 py-16 sm:py-20">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="max-w-2xl">
                     <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-700">Lebih mudah ditelusuri
@@ -292,7 +293,7 @@
             </div>
         </section>
 
-        <section id="pertanyaan" class="border-t border-slate-200 bg-white py-16 sm:py-20">
+        <section id="pertanyaan" class="landing-glass-band border-t border-slate-200/80 py-16 sm:py-20">
             <div class="mx-auto max-w-3xl px-4 sm:px-6">
                 <div class="mb-8 text-center">
                     <p class="text-sm font-semibold uppercase tracking-[0.14em] text-blue-700">Informasi singkat</p>
@@ -335,7 +336,7 @@
         </section>
     </main>
 
-    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800">
+    <footer class="relative z-10 border-t border-slate-800 bg-slate-900 text-slate-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
 
