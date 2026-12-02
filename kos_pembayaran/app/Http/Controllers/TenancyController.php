@@ -307,10 +307,12 @@ class TenancyController extends Controller
 
         DB::transaction(function () use ($tenancy, $newRoom) {
             $oldRoom = $tenancy->room;
+            $oldRentAmount = (int) $tenancy->rent_amount;
             $oldRoom->status = 'empty';
             $oldRoom->save();
 
             $tenancy->room_id = $newRoom->id;
+            $tenancy->rent_amount = (int) $newRoom->default_rent;
             $tenancy->save();
 
             $newRoom->status = 'occupied';
@@ -324,6 +326,8 @@ class TenancyController extends Controller
                 'new_values' => [
                     'from_room_id' => $oldRoom->id,
                     'to_room_id' => $newRoom->id,
+                    'from_rent_amount' => $oldRentAmount,
+                    'to_rent_amount' => (int) $newRoom->default_rent,
                 ],
             ]);
         });

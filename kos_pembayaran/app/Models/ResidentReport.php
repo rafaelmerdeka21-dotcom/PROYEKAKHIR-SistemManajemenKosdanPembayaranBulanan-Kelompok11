@@ -13,7 +13,17 @@ class ResidentReport extends Model
         'subject',
         'message',
         'status',
+        'owner_reply',
+        'replied_by_user_id',
+        'replied_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'replied_at' => 'datetime',
+        ];
+    }
 
     public function tenancy(): BelongsTo
     {
@@ -23,5 +33,10 @@ class ResidentReport extends Model
     public function resident(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resident_user_id');
+    }
+
+    public function repliedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'replied_by_user_id');
     }
 }

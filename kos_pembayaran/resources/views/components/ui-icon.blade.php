@@ -136,6 +136,28 @@
             <circle cx="12" cy="12" r="1" />
             <circle cx="19" cy="12" r="1" />
             @break
+        @case('cleaning_services')
+            <path d="M12 3v4M9 7h6l1 5H8l1-5ZM6 12h12l1.5 9h-15L6 12ZM10 16v5M14 16v5" />
+            @break
+        @case('assignment_late')
+            <rect x="4" y="4" width="16" height="17" rx="2" />
+            <path d="M9 4h6M12 9v4m0 3h.01" />
+            @break
+        @case('upload')
+            <path d="M12 15V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            @break
+        @case('photo')
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="8.5" cy="9.5" r="1.5" />
+            <path d="m21 15-5-5-4 4-2-2-7 7" />
+            @break
+        @case('send')
+            <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+            @break
+        @case('schedule')
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+            @break
         @default
             <circle cx="12" cy="12" r="9" />
     @endswitch

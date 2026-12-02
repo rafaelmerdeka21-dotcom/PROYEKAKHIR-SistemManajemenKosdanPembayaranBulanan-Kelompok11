@@ -82,3 +82,7 @@
         </div>
     </aside>
 @endif
+
+@auth
+    <x-logout-confirm-dialog />
+@endauth

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CleaningReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\ResidentReportController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StaffReportController;
 use App\Http\Controllers\TenancyController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,9 +48,28 @@ Route::middleware(['auth', 'account.active', 'role:owner,staff'])->group(functio
 
     Route::get('/akun', fn () => view('profile.account'))->name('account');
 
+    Route::get('/kebersihan/{cleaningReport}/foto', [CleaningReportController::class, 'showPhoto'])
+        ->name('cleaning.photo.show');
+
+    // Fitur khusus Petugas: Kebersihan mingguan & Lapor petugas
+    Route::middleware('role:staff')->group(function (): void {
+        Route::get('/petugas/kebersihan', [CleaningReportController::class, 'staffIndex'])->name('staff.cleaning.index');
+        Route::post('/petugas/kebersihan', [CleaningReportController::class, 'staffStore'])
+            ->middleware('throttle:10,1')
+            ->name('staff.cleaning.store');
+        Route::get('/petugas/laporan', [StaffReportController::class, 'staffIndex'])->name('staff.reports.index');
+        Route::post('/petugas/laporan', [StaffReportController::class, 'staffStore'])
+            ->middleware('throttle:10,1')
+            ->name('staff.reports.store');
+    });
+
     // Profil pemilik (Breeze + KosKu)
     Route::middleware(['role:owner', 'can:kelola-kos'])->group(function (): void {
         Route::get('/laporan-penghuni', [ResidentReportController::class, 'index'])->name('resident-reports.index');
+        Route::post('/laporan-penghuni/{report}/respon', [ResidentReportController::class, 'reply'])->name('resident-reports.reply');
+        Route::get('/laporan-kebersihan', [CleaningReportController::class, 'ownerIndex'])->name('owner.cleaning.index');
+        Route::get('/laporan-petugas', [StaffReportController::class, 'ownerIndex'])->name('owner.staff-reports.index');
+        Route::post('/laporan-petugas/{report}/respon', [StaffReportController::class, 'reply'])->name('owner.staff-reports.reply');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::get('/profil', [ProfileController::class, 'edit'])->name('profile');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

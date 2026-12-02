@@ -17,6 +17,8 @@
             ],
             'Lainnya' => [
                 ['label' => 'Laporan penghuni', 'icon' => 'campaign', 'route' => 'resident-reports.index', 'active' => ['resident-reports.*']],
+                ['label' => 'Laporan kebersihan', 'icon' => 'cleaning_services', 'route' => 'owner.cleaning.index', 'active' => ['owner.cleaning.*']],
+                ['label' => 'Laporan petugas', 'icon' => 'assignment_late', 'route' => 'owner.staff-reports.index', 'active' => ['owner.staff-reports.*']],
             ],
             'Pengaturan' => [
                 ['label' => 'Pengaturan kos', 'icon' => 'tune', 'route' => 'settings.index', 'active' => ['settings.*']],
@@ -33,6 +35,10 @@
             : [
                 'Utama' => [
                     ['label' => 'Dashboard', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard']],
+                ],
+                'Tugas Petugas' => [
+                    ['label' => 'Kebersihan', 'icon' => 'cleaning_services', 'route' => 'staff.cleaning.index', 'active' => ['staff.cleaning.*']],
+                    ['label' => 'Lapor petugas', 'icon' => 'campaign', 'route' => 'staff.reports.index', 'active' => ['staff.reports.*']],
                 ],
                 'Akun' => [
                     ['label' => 'Profil petugas', 'icon' => 'account_circle', 'route' => 'account', 'active' => ['account']],
@@ -51,6 +57,8 @@
         ]
         : [
             ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard']],
+            ['label' => 'Kebersihan', 'icon' => 'cleaning_services', 'route' => 'staff.cleaning.index', 'active' => ['staff.cleaning.*']],
+            ['label' => 'Lapor', 'icon' => 'campaign', 'route' => 'staff.reports.index', 'active' => ['staff.reports.*']],
             ['label' => 'Profil', 'icon' => 'account_circle', 'route' => 'account', 'active' => ['account']],
             ['label' => 'Lainnya', 'icon' => 'more_horiz', 'more' => true],
         ];

@@ -269,11 +269,27 @@
                     <ul class="mt-3 divide-y divide-slate-200">
                         @foreach ($reports as $report)
                             <li class="py-3 first:pt-0">
-                                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                                    <h4 class="font-semibold text-slate-900">{{ $report->subject }}</h4>
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h4 class="font-semibold text-slate-900">{{ $report->subject }}</h4>
+                                        @if ($report->owner_reply)
+                                            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">Sudah direspon</span>
+                                        @else
+                                            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">Menunggu respon</span>
+                                        @endif
+                                    </div>
                                     <time class="text-sm text-slate-500" datetime="{{ $report->created_at->toIso8601String() }}">{{ $report->created_at->translatedFormat('d M Y, H:i') }}</time>
                                 </div>
                                 <p class="mt-1 whitespace-pre-line break-words text-sm leading-6 text-slate-700">{{ $report->message }}</p>
+                                @if ($report->owner_reply)
+                                    <div class="mt-2.5 rounded-lg border border-blue-200 bg-blue-50 p-3">
+                                        <p class="text-xs font-semibold text-blue-800">
+                                            Respon Pemilik
+                                            @if ($report->replied_at) · {{ $report->replied_at->translatedFormat('d M Y, H:i') }} @endif
+                                        </p>
+                                        <p class="mt-1 whitespace-pre-line break-words text-sm leading-6 text-slate-800">{{ $report->owner_reply }}</p>
+                                    </div>
+                                @endif
                             </li>
                         @endforeach
                     </ul>

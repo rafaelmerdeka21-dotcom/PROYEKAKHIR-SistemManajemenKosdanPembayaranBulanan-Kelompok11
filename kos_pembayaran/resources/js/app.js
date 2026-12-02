@@ -369,12 +369,55 @@ if (feedbackToast instanceof HTMLElement) {
 
 document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (form instanceof HTMLFormElement && form.matches('[data-confirm-form]')) {
+    if (!(form instanceof HTMLFormElement)) {
+        return;
+    }
+
+    if (form.matches('[data-confirm-form]')) {
         if (!window.confirm(form.dataset.confirmMessage || 'Lanjutkan tindakan ini?')) {
             event.preventDefault();
         }
+        return;
+    }
+
+    const action = form.getAttribute('action') || '';
+    if (form.method.toLowerCase() === 'post' && /\/logout\/?$/.test(action) && form.dataset.logoutConfirmed !== 'true') {
+        event.preventDefault();
+        openLogoutConfirmDialog(form);
     }
 });
+
+function openLogoutConfirmDialog(targetForm) {
+    const dialog = document.getElementById('kosku-logout-dialog');
+    if (!(dialog instanceof HTMLDialogElement) || typeof dialog.showModal !== 'function') {
+        if (window.confirm('Apakah Anda yakin ingin keluar dari sesi KosKu saat ini?')) {
+            targetForm.dataset.logoutConfirmed = 'true';
+            targetForm.submit();
+        }
+        return;
+    }
+
+    if (dialog.dataset.bound !== 'true') {
+        dialog.dataset.bound = 'true';
+        dialog.querySelector('[data-logout-cancel]')?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) {
+                dialog.close();
+            }
+        });
+    }
+
+    const confirmBtn = dialog.querySelector('[data-logout-confirm]');
+    if (confirmBtn) {
+        confirmBtn.onclick = () => {
+            dialog.close();
+            targetForm.dataset.logoutConfirmed = 'true';
+            targetForm.submit();
+        };
+    }
+
+    dialog.showModal();
+}
 
 document.addEventListener('click', async (event) => {
     const button = event.target instanceof Element ? event.target.closest('[data-copy-link]') : null;
