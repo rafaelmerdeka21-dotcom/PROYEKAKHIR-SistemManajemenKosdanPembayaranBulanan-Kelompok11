@@ -31,25 +31,17 @@
     <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
     <header class="relative z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <nav aria-label="Navigasi halaman"
+        <nav aria-label="Navigasi atas"
             class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" aria-label="KosKu, beranda">
                 <x-application-logo class="h-11 w-36" />
             </a>
 
-            <div class="hidden items-center gap-6 md:flex">
-                <a href="#fitur" class="text-sm font-semibold text-slate-600 transition hover:text-blue-700">Fitur</a>
-                <a href="#peran" class="text-sm font-semibold text-slate-600 transition hover:text-blue-700">Untuk
-                    siapa</a>
-                <a href="#pertanyaan"
-                    class="text-sm font-semibold text-slate-600 transition hover:text-blue-700">Pertanyaan</a>
-            </div>
-
             <div class="flex items-center gap-2">
                 <x-theme-toggle />
                 @auth
                     <a href="{{ auth()->user()->isResident() ? route('resident.account') : route('dashboard') }}"
-                        class="hidden min-h-11 items-center justify-center rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800 sm:inline-flex">Dashboard</a>
+                        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-4 text-sm font-semibold text-white transition hover:bg-blue-800">Dashboard</a>
                 @else
                     <a href="{{ route('login') }}"
                         class="hidden min-h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:inline-flex">Masuk</a>
@@ -60,6 +52,71 @@
             </div>
         </nav>
     </header>
+
+    {{-- Floating Tubelight Navbar --}}
+    <nav
+        aria-label="Navigasi halaman"
+        x-data="{
+            activeTab: 'Beranda',
+            sections: [
+                { name: 'Beranda', id: 'main-content' },
+                { name: 'Fitur', id: 'fitur' },
+                { name: 'Untuk siapa', id: 'peran' },
+                { name: 'Pertanyaan', id: 'pertanyaan' }
+            ],
+            updateActiveOnScroll() {
+                const scrollY = window.scrollY + 180;
+                let current = 'Beranda';
+                for (const sec of this.sections) {
+                    const el = document.getElementById(sec.id);
+                    if (el && el.offsetTop <= scrollY) {
+                        current = sec.name;
+                    }
+                }
+                this.activeTab = current;
+            }
+        }"
+        @scroll.window.throttle.100ms="updateActiveOnScroll()"
+        class="pointer-events-none fixed bottom-0 left-1/2 z-50 mb-5 -translate-x-1/2 sm:bottom-auto sm:top-0 sm:mb-0 sm:pt-3.5"
+    >
+        <div class="tubelight-pill pointer-events-auto flex items-center gap-1 rounded-full border border-slate-200/80 bg-white/80 p-1 shadow-lg shadow-slate-900/10 backdrop-blur-lg sm:gap-2">
+            @php
+                $tubelightItems = [
+                    ['name' => 'Beranda', 'url' => '#main-content', 'icon' => 'home'],
+                    ['name' => 'Fitur', 'url' => '#fitur', 'icon' => 'grid_view'],
+                    ['name' => 'Untuk siapa', 'url' => '#peran', 'icon' => 'group'],
+                    ['name' => 'Pertanyaan', 'url' => '#pertanyaan', 'icon' => 'help'],
+                ];
+            @endphp
+            @foreach ($tubelightItems as $item)
+                <a
+                    href="{{ $item['url'] }}"
+                    @click="activeTab = '{{ $item['name'] }}'"
+                    :class="activeTab === '{{ $item['name'] }}' ? 'tubelight-item--active text-blue-700' : 'text-slate-700 hover:text-blue-700'"
+                    class="relative cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:px-5"
+                    aria-label="{{ $item['name'] }}"
+                >
+                    <span class="hidden whitespace-nowrap md:inline">{{ $item['name'] }}</span>
+                    <span class="flex items-center justify-center md:hidden">
+                        <span class="material-symbols-outlined text-[19px]" aria-hidden="true">{{ $item['icon'] }}</span>
+                    </span>
+
+                    <span
+                        x-show="activeTab === '{{ $item['name'] }}'"
+                        x-transition.opacity.duration.200ms
+                        class="tubelight-lamp pointer-events-none absolute inset-0 -z-10 w-full rounded-full"
+                        aria-hidden="true"
+                    >
+                        <span class="tubelight-lamp__bar">
+                            <span class="tubelight-lamp__glow-lg"></span>
+                            <span class="tubelight-lamp__glow-md"></span>
+                            <span class="tubelight-lamp__glow-sm"></span>
+                        </span>
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    </nav>
 
     <main id="main-content" tabindex="-1">
         <section class="relative isolate overflow-hidden">
