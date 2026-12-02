@@ -143,7 +143,12 @@
                 return 'Rp' . $value;
             };
         @endphp
-        <section data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5 sm:p-6" aria-labelledby="monthly-chart-heading">
+        <section
+            data-reveal-card
+            x-data="{ activeIndex: {{ count($monthlyChartData) - 1 }} }"
+            class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            aria-labelledby="monthly-chart-heading"
+        >
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
@@ -185,21 +190,21 @@
                     <p class="mt-1 text-xs text-slate-500">Grafik batang akan muncul otomatis setelah kamar dan tagihan tersedia.</p>
                 </div>
             @else
-                <div class="mt-6 flex gap-3">
-                    <!-- Y-Axis Scale -->
-                    <div class="hidden h-56 flex-col justify-between pb-7 text-right text-[11px] font-medium tabular-nums text-slate-500 sm:flex">
-                        <span>{{ $formatCompactRp($chartCeiling) }}</span>
-                        <span>{{ $formatCompactRp($chartStep * 3) }}</span>
-                        <span>{{ $formatCompactRp($chartStep * 2) }}</span>
-                        <span>{{ $formatCompactRp($chartStep) }}</span>
-                        <span>Rp0</span>
+                <div class="mt-5 flex items-start gap-2 sm:gap-3">
+                    <!-- Y-Axis Scale (always visible on mobile & desktop) -->
+                    <div class="flex h-48 w-12 shrink-0 flex-col justify-between text-right text-[10px] font-medium tabular-nums text-slate-500 sm:w-14 sm:text-[11px]">
+                        <span class="-translate-y-1.5">{{ $formatCompactRp($chartCeiling) }}</span>
+                        <span class="-translate-y-1.5">{{ $formatCompactRp($chartStep * 3) }}</span>
+                        <span class="-translate-y-1.5">{{ $formatCompactRp($chartStep * 2) }}</span>
+                        <span class="-translate-y-1.5">{{ $formatCompactRp($chartStep) }}</span>
+                        <span class="translate-y-1">Rp0</span>
                     </div>
 
                     <!-- Chart Plot Area -->
-                    <div class="relative flex-1 overflow-x-auto pb-1">
-                        <div class="relative min-w-[440px]">
-                            <!-- Horizontal Gridlines -->
-                            <div class="pointer-events-none absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between">
+                    <div class="min-w-0 flex-1 overflow-x-auto pb-1">
+                        <div class="relative min-w-[340px]">
+                            <!-- Horizontal Gridlines (aligned exactly to h-48 bar area) -->
+                            <div class="pointer-events-none absolute inset-x-0 top-0 flex h-48 flex-col justify-between">
                                 <div class="border-b border-dashed border-slate-200"></div>
                                 <div class="border-b border-dashed border-slate-200"></div>
                                 <div class="border-b border-dashed border-slate-200"></div>
@@ -208,91 +213,81 @@
                             </div>
 
                             <!-- Bars Grid -->
-                            <div class="relative z-10 grid h-56 grid-cols-6 gap-2 sm:gap-4">
-                                @foreach($monthlyChartData as $month)
+                            <div class="relative z-10 grid grid-cols-6 gap-1.5 sm:gap-4">
+                                @foreach($monthlyChartData as $idx => $month)
                                     @php
                                         $hUncollected = $chartCeiling > 0 ? max(($month['uncollected'] > 0 ? 4 : 0), round(($month['uncollected'] / $chartCeiling) * 100, 1)) : 0;
                                         $hBilled = $chartCeiling > 0 ? max(($month['billed'] > 0 ? 4 : 0), round(($month['billed'] / $chartCeiling) * 100, 1)) : 0;
                                         $hConfirmed = $chartCeiling > 0 ? max(($month['confirmed'] > 0 ? 4 : 0), round(($month['confirmed'] / $chartCeiling) * 100, 1)) : 0;
                                     @endphp
-                                    <div
-                                        x-data="{ hover: false }"
-                                        @mouseenter="hover = true"
-                                        @mouseleave="hover = false"
-                                        class="group relative flex flex-col items-center justify-end"
+                                    <button
+                                        type="button"
+                                        @mouseenter="activeIndex = {{ $idx }}"
+                                        @focus="activeIndex = {{ $idx }}"
+                                        @click="activeIndex = {{ $idx }}"
+                                        :class="activeIndex === {{ $idx }} ? 'bg-slate-50/80 ring-1 ring-slate-200' : 'hover:bg-slate-50/50'"
+                                        class="group flex flex-col items-center rounded-lg pb-1.5 pt-0 transition focus:outline-none"
                                     >
-                                        <!-- Hover Tooltip -->
-                                        <div
-                                            x-show="hover"
-                                            x-transition.opacity.duration.150ms
-                                            x-cloak
-                                            class="pointer-events-none absolute -top-2 z-20 w-44 -translate-y-full rounded-xl border border-slate-200 bg-slate-900 p-2.5 text-[11px] text-white shadow-xl"
-                                        >
-                                            <p class="font-bold text-blue-200">{{ $month['full_label'] }}</p>
-                                            <div class="mt-1 space-y-0.5 tabular-nums">
-                                                <div class="flex justify-between gap-2">
-                                                    <span class="text-slate-300">Belum tertagih:</span>
-                                                    <span class="font-semibold">Rp{{ number_format($month['uncollected'], 0, ',', '.') }}</span>
-                                                </div>
-                                                <div class="flex justify-between gap-2">
-                                                    <span class="text-blue-300">Total ditagih:</span>
-                                                    <span class="font-semibold">Rp{{ number_format($month['billed'], 0, ',', '.') }}</span>
-                                                </div>
-                                                <div class="flex justify-between gap-2">
-                                                    <span class="text-emerald-300">Terkonfirmasi:</span>
-                                                    <span class="font-semibold">Rp{{ number_format($month['confirmed'], 0, ',', '.') }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
                                         <!-- 3 Grouped Bars -->
-                                        <div class="flex h-48 w-full items-end justify-center gap-1 px-1 sm:gap-1.5">
+                                        <div class="flex h-48 w-full items-end justify-center gap-0.5 px-0.5 sm:gap-1.5 sm:px-1">
                                             <!-- Belum Tertagih -->
-                                            <div class="flex h-full w-3 flex-col items-center justify-end sm:w-4">
-                                                @if($month['uncollected'] > 0)
-                                                    <span class="mb-1 hidden text-[10px] font-semibold tabular-nums text-slate-600 lg:inline">{{ $formatCompactRp($month['uncollected']) }}</span>
-                                                @endif
-                                                <div
-                                                    style="height: {{ $hUncollected }}%"
-                                                    class="w-full rounded-t-md bg-gradient-to-b from-navy-900 to-blue-900 transition-all duration-300 group-hover:brightness-110"
-                                                    title="Belum Tertagih: Rp{{ number_format($month['uncollected'], 0, ',', '.') }}"
-                                                ></div>
-                                            </div>
+                                            <div
+                                                style="height: {{ $hUncollected }}%"
+                                                class="w-2.5 rounded-t-md bg-gradient-to-b from-navy-900 to-blue-900 transition-all duration-300 group-hover:brightness-110 sm:w-4"
+                                                title="Belum Tertagih: Rp{{ number_format($month['uncollected'], 0, ',', '.') }}"
+                                            ></div>
 
                                             <!-- Total Ditagih -->
-                                            <div class="flex h-full w-3 flex-col items-center justify-end sm:w-4">
-                                                @if($month['billed'] > 0)
-                                                    <span class="mb-1 hidden text-[10px] font-semibold tabular-nums text-blue-700 lg:inline">{{ $formatCompactRp($month['billed']) }}</span>
-                                                @endif
-                                                <div
-                                                    style="height: {{ $hBilled }}%"
-                                                    class="w-full rounded-t-md bg-gradient-to-b from-blue-600 to-blue-400 transition-all duration-300 group-hover:brightness-110"
-                                                    title="Total Ditagih: Rp{{ number_format($month['billed'], 0, ',', '.') }}"
-                                                ></div>
-                                            </div>
+                                            <div
+                                                style="height: {{ $hBilled }}%"
+                                                class="w-2.5 rounded-t-md bg-gradient-to-b from-blue-600 to-blue-400 transition-all duration-300 group-hover:brightness-110 sm:w-4"
+                                                title="Total Ditagih: Rp{{ number_format($month['billed'], 0, ',', '.') }}"
+                                            ></div>
 
                                             <!-- Terkonfirmasi -->
-                                            <div class="flex h-full w-3 flex-col items-center justify-end sm:w-4">
-                                                @if($month['confirmed'] > 0)
-                                                    <span class="mb-1 hidden text-[10px] font-semibold tabular-nums text-emerald-700 lg:inline">{{ $formatCompactRp($month['confirmed']) }}</span>
-                                                @endif
-                                                <div
-                                                    style="height: {{ $hConfirmed }}%"
-                                                    class="w-full rounded-t-md bg-gradient-to-b from-emerald-600 to-emerald-400 transition-all duration-300 group-hover:brightness-110"
-                                                    title="Terkonfirmasi: Rp{{ number_format($month['confirmed'], 0, ',', '.') }}"
-                                                ></div>
-                                            </div>
+                                            <div
+                                                style="height: {{ $hConfirmed }}%"
+                                                class="w-2.5 rounded-t-md bg-gradient-to-b from-emerald-600 to-emerald-400 transition-all duration-300 group-hover:brightness-110 sm:w-4"
+                                                title="Terkonfirmasi: Rp{{ number_format($month['confirmed'], 0, ',', '.') }}"
+                                            ></div>
                                         </div>
 
                                         <!-- X-Axis Label -->
-                                        <span class="mt-2 h-5 text-xs font-semibold {{ $month['period'] === $period ? 'text-blue-700' : 'text-slate-600' }}">
+                                        <span class="mt-2 text-[11px] font-semibold sm:text-xs {{ $month['period'] === $period ? 'text-blue-700' : 'text-slate-600' }}">
                                             {{ $month['label'] }}
                                         </span>
-                                    </div>
+                                    </button>
                                 @endforeach
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Selected / Hovered Month Detail Strip (clean, no overlapping labels or clipped shadows) -->
+                <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                    @foreach($monthlyChartData as $idx => $month)
+                        <div
+                            x-show="activeIndex === {{ $idx }}"
+                            x-cloak
+                            class="flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between"
+                        >
+                            <span class="font-bold text-navy-900">{{ $month['full_label'] }}</span>
+                            <div class="grid grid-cols-3 gap-2 tabular-nums sm:flex sm:items-center sm:gap-5">
+                                <div>
+                                    <span class="block text-[11px] text-slate-500">Belum tertagih</span>
+                                    <span class="font-bold text-navy-900">Rp{{ number_format($month['uncollected'], 0, ',', '.') }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-slate-500">Total ditagih</span>
+                                    <span class="font-bold text-blue-700">Rp{{ number_format($month['billed'], 0, ',', '.') }}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-slate-500">Terkonfirmasi</span>
+                                    <span class="font-bold text-emerald-700">Rp{{ number_format($month['confirmed'], 0, ',', '.') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
             @endif
         </section>
