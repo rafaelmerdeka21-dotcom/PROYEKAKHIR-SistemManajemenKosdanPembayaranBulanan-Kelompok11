@@ -123,6 +123,179 @@
                 @endif
             </div>
         </div>
+
+        <!-- Grouped Bar/Column Chart: Perbandingan Pendapatan Sewa Bulanan -->
+        @php
+            $chartMax = collect($monthlyChartData)->flatMap(fn ($m) => [$m['uncollected'], $m['billed'], $m['confirmed']])->max() ?? 0;
+            $chartStep = $chartMax > 0 ? (int) ceil($chartMax / 4 / 100000) * 100000 : 500000;
+            if ($chartStep < 100000) {
+                $chartStep = 100000;
+            }
+            $chartCeiling = $chartStep * 4;
+            $formatCompactRp = function (int $value): string {
+                if ($value >= 1000000) {
+                    $jt = $value / 1000000;
+                    return 'Rp' . (fmod($jt, 1) === 0.0 ? number_format($jt, 0, ',', '.') : number_format($jt, 1, ',', '.')) . 'jt';
+                }
+                if ($value >= 1000) {
+                    return 'Rp' . number_format($value / 1000, 0, ',', '.') . 'rb';
+                }
+                return 'Rp' . $value;
+            };
+        @endphp
+        <section data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5 sm:p-6" aria-labelledby="monthly-chart-heading">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="monthly-chart-heading" class="text-base font-bold text-navy-900 sm:text-lg">
+                            Perbandingan Pendapatan Sewa Bulanan
+                        </h2>
+                        @if($selectedProperty)
+                            <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                                {{ $selectedProperty->name }}
+                            </span>
+                        @endif
+                    </div>
+                    <p class="mt-0.5 text-xs text-slate-500">
+                        Perbandingan belum tertagih, total ditagih, dan terkonfirmasi selama 6 bulan terakhir.
+                    </p>
+                </div>
+
+                <!-- Legend -->
+                <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="h-3 w-3 rounded-sm bg-gradient-to-b from-navy-900 to-blue-900"></span>
+                        Belum Tertagih
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="h-3 w-3 rounded-sm bg-gradient-to-b from-blue-600 to-blue-400"></span>
+                        Total Ditagih
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="h-3 w-3 rounded-sm bg-gradient-to-b from-emerald-600 to-emerald-400"></span>
+                        Terkonfirmasi
+                    </span>
+                </div>
+            </div>
+
+            @if($chartMax === 0)
+                <div class="mt-5 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+                    <x-ui-icon name="bar_chart" class="h-8 w-8 text-slate-400" />
+                    <p class="mt-2 text-sm font-semibold text-slate-700">Belum ada data tagihan untuk {{ $selectedProperty?->name ?? 'properti ini' }}</p>
+                    <p class="mt-1 text-xs text-slate-500">Grafik batang akan muncul otomatis setelah kamar dan tagihan tersedia.</p>
+                </div>
+            @else
+                <div class="mt-6 flex gap-3">
+                    <!-- Y-Axis Scale -->
+                    <div class="hidden h-56 flex-col justify-between pb-7 text-right text-[11px] font-medium tabular-nums text-slate-500 sm:flex">
+                        <span>{{ $formatCompactRp($chartCeiling) }}</span>
+                        <span>{{ $formatCompactRp($chartStep * 3) }}</span>
+                        <span>{{ $formatCompactRp($chartStep * 2) }}</span>
+                        <span>{{ $formatCompactRp($chartStep) }}</span>
+                        <span>Rp0</span>
+                    </div>
+
+                    <!-- Chart Plot Area -->
+                    <div class="relative flex-1 overflow-x-auto pb-1">
+                        <div class="relative min-w-[440px]">
+                            <!-- Horizontal Gridlines -->
+                            <div class="pointer-events-none absolute inset-x-0 top-0 bottom-7 flex flex-col justify-between">
+                                <div class="border-b border-dashed border-slate-200"></div>
+                                <div class="border-b border-dashed border-slate-200"></div>
+                                <div class="border-b border-dashed border-slate-200"></div>
+                                <div class="border-b border-dashed border-slate-200"></div>
+                                <div class="border-b border-slate-300"></div>
+                            </div>
+
+                            <!-- Bars Grid -->
+                            <div class="relative z-10 grid h-56 grid-cols-6 gap-2 sm:gap-4">
+                                @foreach($monthlyChartData as $month)
+                                    @php
+                                        $hUncollected = $chartCeiling > 0 ? max(($month['uncollected'] > 0 ? 4 : 0), round(($month['uncollected'] / $chartCeiling) * 100, 1)) : 0;
+                                        $hBilled = $chartCeiling > 0 ? max(($month['billed'] > 0 ? 4 : 0), round(($month['billed'] / $chartCeiling) * 100, 1)) : 0;
+                                        $hConfirmed = $chartCeiling > 0 ? max(($month['confirmed'] > 0 ? 4 : 0), round(($month['confirmed'] / $chartCeiling) * 100, 1)) : 0;
+                                    @endphp
+                                    <div
+                                        x-data="{ hover: false }"
+                                        @mouseenter="hover = true"
+                                        @mouseleave="hover = false"
+                                        class="group relative flex flex-col items-center justify-end"
+                                    >
+                                        <!-- Hover Tooltip -->
+                                        <div
+                                            x-show="hover"
+                                            x-transition.opacity.duration.150ms
+                                            x-cloak
+                                            class="pointer-events-none absolute -top-2 z-20 w-44 -translate-y-full rounded-xl border border-slate-200 bg-slate-900 p-2.5 text-[11px] text-white shadow-xl"
+                                        >
+                                            <p class="font-bold text-blue-200">{{ $month['full_label'] }}</p>
+                                            <div class="mt-1 space-y-0.5 tabular-nums">
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-slate-300">Belum tertagih:</span>
+                                                    <span class="font-semibold">Rp{{ number_format($month['uncollected'], 0, ',', '.') }}</span>
+                                                </div>
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-blue-300">Total ditagih:</span>
+                                                    <span class="font-semibold">Rp{{ number_format($month['billed'], 0, ',', '.') }}</span>
+                                                </div>
+                                                <div class="flex justify-between gap-2">
+                                                    <span class="text-emerald-300">Terkonfirmasi:</span>
+                                                    <span class="font-semibold">Rp{{ number_format($month['confirmed'], 0, ',', '.') }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- 3 Grouped Bars -->
+                                        <div class="flex h-48 w-full items-end justify-center gap-1 px-1 sm:gap-1.5">
+                                            <!-- Belum Tertagih -->
+                                            <div class="flex h-full w-3 flex-col items-center justify-end sm:w-4">
+                                                @if($month['uncollected'] > 0)
+                                                    <span class="mb-1 hidden text-[10px] font-semibold tabular-nums text-slate-600 lg:inline">{{ $formatCompactRp($month['uncollected']) }}</span>
+                                                @endif
+                                                <div
+                                                    style="height: {{ $hUncollected }}%"
+                                                    class="w-full rounded-t-md bg-gradient-to-b from-navy-900 to-blue-900 transition-all duration-300 group-hover:brightness-110"
+                                                    title="Belum Tertagih: Rp{{ number_format($month['uncollected'], 0, ',', '.') }}"
+                                                ></div>
+                                            </div>
+
+                                            <!-- Total Ditagih -->
+                                            <div class="flex h-full w-3 flex-col items-center justify-end sm:w-4">
+                                                @if($month['billed'] > 0)
+                                                    <span class="mb-1 hidden text-[10px] font-semibold tabular-nums text-blue-700 lg:inline">{{ $formatCompactRp($month['billed']) }}</span>
+                                                @endif
+                                                <div
+                                                    style="height: {{ $hBilled }}%"
+                                                    class="w-full rounded-t-md bg-gradient-to-b from-blue-600 to-blue-400 transition-all duration-300 group-hover:brightness-110"
+                                                    title="Total Ditagih: Rp{{ number_format($month['billed'], 0, ',', '.') }}"
+                                                ></div>
+                                            </div>
+
+                                            <!-- Terkonfirmasi -->
+                                            <div class="flex h-full w-3 flex-col items-center justify-end sm:w-4">
+                                                @if($month['confirmed'] > 0)
+                                                    <span class="mb-1 hidden text-[10px] font-semibold tabular-nums text-emerald-700 lg:inline">{{ $formatCompactRp($month['confirmed']) }}</span>
+                                                @endif
+                                                <div
+                                                    style="height: {{ $hConfirmed }}%"
+                                                    class="w-full rounded-t-md bg-gradient-to-b from-emerald-600 to-emerald-400 transition-all duration-300 group-hover:brightness-110"
+                                                    title="Terkonfirmasi: Rp{{ number_format($month['confirmed'], 0, ',', '.') }}"
+                                                ></div>
+                                            </div>
+                                        </div>
+
+                                        <!-- X-Axis Label -->
+                                        <span class="mt-2 h-5 text-xs font-semibold {{ $month['period'] === $period ? 'text-blue-700' : 'text-slate-600' }}">
+                                            {{ $month['label'] }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </section>
     @else
         <div class="grid grid-cols-2 gap-3.5">
             <div data-reveal-card class="rounded-xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5">

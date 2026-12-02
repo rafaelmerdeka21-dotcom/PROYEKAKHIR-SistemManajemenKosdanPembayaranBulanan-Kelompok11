@@ -143,6 +143,49 @@ class DashboardController extends Controller
             };
         });
 
+        // Monthly bar chart data (last 6 months ending at selected period, scoped to selected property)
+        $monthlyChartData = [];
+        if ($user->isOwner()) {
+            $chartPeriods = [];
+            for ($i = 5; $i >= 0; $i--) {
+                $chartMonth = $periodDate->copy()->subMonths($i);
+                $chartPeriods[] = [
+                    'period' => $chartMonth->format('Y-m'),
+                    'label' => $chartMonth->locale('id')->translatedFormat('M y'),
+                    'full_label' => InvoiceService::formatIndonesianPeriod($chartMonth->format('Y-m')),
+                ];
+            }
+
+            $chartInvoices = Invoice::whereIn('period', array_column($chartPeriods, 'period'))
+                ->where('status', '!=', 'void')
+                ->whereHas('tenancy.room', function ($q) use ($selectedProperty, $propertyIds) {
+                    if ($selectedProperty) {
+                        $q->where('property_id', $selectedProperty->id);
+                    } else {
+                        $q->whereIn('property_id', $propertyIds);
+                    }
+                })
+                ->with(['paymentAllocations.payment'])
+                ->get()
+                ->groupBy('period');
+
+            foreach ($chartPeriods as $item) {
+                $monthInvoices = $chartInvoices->get($item['period'], collect());
+                $monthBilled = (int) $monthInvoices->sum('total');
+                $monthConfirmed = (int) $monthInvoices->sum(fn (Invoice $inv) => $inv->paidAmount());
+                $monthUncollected = max(0, $monthBilled - $monthConfirmed);
+
+                $monthlyChartData[] = [
+                    'period' => $item['period'],
+                    'label' => $item['label'],
+                    'full_label' => $item['full_label'],
+                    'uncollected' => $monthUncollected,
+                    'billed' => $monthBilled,
+                    'confirmed' => $monthConfirmed,
+                ];
+            }
+        }
+
         // Unhandled reminders badge count for the bottom navigation
         $unhandledRemindersCount = $user->isOwner()
             ? Invoice::where('status', '!=', 'paid')
@@ -169,6 +212,7 @@ class DashboardController extends Controller
             'overdueCount' => $overdueCount,
             'tenanciesWithoutInvoiceCount' => $tenanciesWithoutInvoiceCount,
             'unhandledRemindersCount' => $unhandledRemindersCount,
+            'monthlyChartData' => $monthlyChartData,
         ]);
     }
 }
