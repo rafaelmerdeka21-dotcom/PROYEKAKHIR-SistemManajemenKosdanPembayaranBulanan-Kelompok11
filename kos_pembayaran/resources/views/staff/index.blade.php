@@ -91,18 +91,40 @@
                                     <button type="submit" class="min-h-12 rounded-lg border border-blue-700 px-4 text-base font-semibold text-blue-800 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Simpan penugasan</button>
                                 </form>
 
-                                <form method="POST" action="{{ route('staff.password.update', $staff) }}" class="space-y-3">
+                                <form method="POST" action="{{ route('staff.password.update', $staff) }}" class="space-y-3" x-data="{ showPassword: false, showConfirm: false }">
                                     @csrf
                                     @method('PUT')
                                     <h4 class="text-base font-semibold text-slate-800">Atur ulang password</h4>
                                     <p class="text-sm leading-5 text-slate-600">Semua sesi lama petugas akan berakhir setelah password diperbarui.</p>
                                     <div>
                                         <label for="password-{{ $staff->id }}" class="block text-sm font-semibold text-slate-700">Password baru</label>
-                                        <input id="password-{{ $staff->id }}" name="password" type="password" autocomplete="new-password" minlength="8" required class="mt-1 min-h-12 w-full rounded-lg border border-slate-500 px-3 text-base text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                                        <div class="relative mt-1">
+                                            <input id="password-{{ $staff->id }}" name="password" :type="showPassword ? 'text' : 'password'" placeholder="Minimal 8 karakter" autocomplete="new-password" minlength="8" required class="min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3 pr-12 text-base text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                                            <button
+                                                type="button"
+                                                @click="showPassword = !showPassword"
+                                                :aria-label="showPassword ? 'Sembunyikan password baru' : 'Tampilkan password baru'"
+                                                :aria-pressed="showPassword"
+                                                class="absolute inset-y-0 right-0 flex min-h-12 min-w-12 items-center justify-center rounded-r-lg px-3 text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                                            >
+                                                <span class="material-symbols-outlined text-xl" aria-hidden="true" x-text="showPassword ? 'visibility_off' : 'visibility'">visibility</span>
+                                            </button>
+                                        </div>
                                     </div>
                                     <div>
                                         <label for="password-confirmation-{{ $staff->id }}" class="block text-sm font-semibold text-slate-700">Ulangi password baru</label>
-                                        <input id="password-confirmation-{{ $staff->id }}" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="mt-1 min-h-12 w-full rounded-lg border border-slate-500 px-3 text-base text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                                        <div class="relative mt-1">
+                                            <input id="password-confirmation-{{ $staff->id }}" name="password_confirmation" :type="showConfirm ? 'text' : 'password'" placeholder="Ulangi password baru" autocomplete="new-password" minlength="8" required class="min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3 pr-12 text-base text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                                            <button
+                                                type="button"
+                                                @click="showConfirm = !showConfirm"
+                                                :aria-label="showConfirm ? 'Sembunyikan ulangi password baru' : 'Tampilkan ulangi password baru'"
+                                                :aria-pressed="showConfirm"
+                                                class="absolute inset-y-0 right-0 flex min-h-12 min-w-12 items-center justify-center rounded-r-lg px-3 text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                                            >
+                                                <span class="material-symbols-outlined text-xl" aria-hidden="true" x-text="showConfirm ? 'visibility_off' : 'visibility'">visibility</span>
+                                            </button>
+                                        </div>
                                     </div>
                                     <button type="submit" class="min-h-12 rounded-lg border border-blue-700 px-4 text-base font-semibold text-blue-800 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Perbarui password</button>
                                 </form>
