@@ -292,14 +292,20 @@
             @endif
         </section>
     @else
-        <div class="grid grid-cols-2 gap-3.5">
-            <div data-reveal-card class="rounded-xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5">
-                <p class="text-sm font-semibold text-slate-600">Kamar terpantau</p>
-                <p data-count-up="{{ $rooms->count() }}" class="mt-2 text-2xl font-bold tabular-nums text-navy-900">{{ $rooms->count() }}</p>
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div data-reveal-card class="gradient-blob-card">
+                <div class="gradient-blob-card__blob" aria-hidden="true"></div>
+                <div class="gradient-blob-card__inner p-4">
+                    <p class="text-sm font-semibold text-slate-600">Kamar terpantau</p>
+                    <p data-count-up="{{ $rooms->count() }}" class="mt-2 text-2xl font-bold tabular-nums text-navy-900">{{ $rooms->count() }}</p>
+                </div>
             </div>
-            <div data-reveal-card class="rounded-xl border border-amber-200 bg-amber-50 p-4 shadow-lg shadow-amber-950/5">
-                <p class="text-sm font-semibold text-amber-900">Terlambat</p>
-                <p data-count-up="{{ $overdueCount }}" class="mt-2 text-2xl font-bold tabular-nums text-amber-900">{{ $overdueCount }}</p>
+            <div data-reveal-card class="gradient-blob-card">
+                <div class="gradient-blob-card__blob" aria-hidden="true"></div>
+                <div class="gradient-blob-card__inner p-4">
+                    <p class="text-sm font-semibold text-amber-900">Terlambat</p>
+                    <p data-count-up="{{ $overdueCount }}" class="mt-2 text-2xl font-bold tabular-nums text-amber-900">{{ $overdueCount }}</p>
+                </div>
             </div>
         </div>
     @endif

@@ -26,61 +26,64 @@
         </div>
     @endif
 
-    <!-- Top Card: Header Details -->
-    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <div class="flex items-start justify-between gap-3">
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-xl font-bold text-navy-900 tracking-tight">
-                        Kamar {{ $room->number }} · {{ $tenant->name }}
-                    </h1>
+    <!-- Top Card: Header Details (GradientBlobCard) -->
+    <div class="gradient-blob-card">
+        <div class="gradient-blob-card__blob" aria-hidden="true"></div>
+        <div class="gradient-blob-card__inner space-y-4 p-5">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl font-bold text-navy-900 tracking-tight">
+                            Kamar {{ $room->number }} · {{ $tenant->name }}
+                        </h1>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Periode: <strong class="text-slate-700">{{ \App\Services\InvoiceService::formatIndonesianPeriod($invoice->period) }}</strong>
+                    </p>
                 </div>
-                <p class="text-xs text-slate-500 mt-0.5">
-                    Periode: <strong class="text-slate-700">{{ \App\Services\InvoiceService::formatIndonesianPeriod($invoice->period) }}</strong>
-                </p>
+
+                <div class="shrink-0 sm:text-right">
+                    @include('components.status_badge', ['status' => $invoice->status])
+                    <p class="text-xs text-slate-500 mt-1">
+                        Jatuh tempo: {{ \Carbon\Carbon::parse($invoice->due_date)->translatedFormat('d M Y') }}
+                    </p>
+                </div>
             </div>
 
-            <div class="shrink-0 text-right">
-                @include('components.status_badge', ['status' => $invoice->status])
-                <p class="text-xs text-slate-500 mt-1">
-                    Jatuh tempo: {{ \Carbon\Carbon::parse($invoice->due_date)->translatedFormat('d M Y') }}
-                </p>
-            </div>
-        </div>
+            @if($isVoid)
+                <div class="p-3 bg-slate-100 rounded-lg text-xs text-slate-600">
+                    <span class="font-bold">Tagihan Dibatalkan:</span> {{ $invoice->void_reason }} ({{ \Carbon\Carbon::parse($invoice->voided_at)->translatedFormat('d M Y H:i') }})
+                </div>
+            @endif
 
-        @if($isVoid)
-            <div class="p-3 bg-slate-100 rounded-lg text-xs text-slate-600">
-                <span class="font-bold">Tagihan Dibatalkan:</span> {{ $invoice->void_reason }} ({{ \Carbon\Carbon::parse($invoice->voided_at)->translatedFormat('d M Y H:i') }})
-            </div>
-        @endif
+            <!-- Warning Banners -->
+            @if($recentPaymentWarning)
+                <div class="p-3.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-xl text-xs flex items-center gap-2">
+                    <span class="material-symbols-outlined text-blue-600 text-lg">info</span>
+                    <span>Peringatan: Ada transaksi pembayaran yang baru saja dicatat kurang dari 10 menit lalu untuk hunian ini.</span>
+                </div>
+            @endif
 
-        <!-- Warning Banners -->
-        @if($recentPaymentWarning)
-            <div class="p-3.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-xl text-xs flex items-center gap-2">
-                <span class="material-symbols-outlined text-blue-600 text-lg">info</span>
-                <span>Peringatan: Ada transaksi pembayaran yang baru saja dicatat kurang dari 10 menit lalu untuk hunian ini.</span>
-            </div>
-        @endif
-
-        <!-- 3 Metrics Columns -->
-        <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
-            <div class="bg-slate-50 rounded-lg p-3">
-                <span class="text-[11px] font-semibold text-slate-500 uppercase block">Total</span>
-                <span class="text-base sm:text-lg font-bold text-slate-900 tabular-nums {{ $isVoid ? 'line-through text-slate-400' : '' }}">
-                    Rp{{ number_format($invoice->total, 0, ',', '.') }}
-                </span>
-            </div>
-            <div class="bg-slate-50 rounded-lg p-3">
-                <span class="text-[11px] font-semibold text-slate-500 uppercase block">Terbayar</span>
-                <span class="text-base sm:text-lg font-bold text-status-success-icon tabular-nums">
-                    Rp{{ number_format($paid, 0, ',', '.') }}
-                </span>
-            </div>
-            <div class="bg-slate-50 rounded-lg p-3">
-                <span class="text-[11px] font-semibold text-slate-500 uppercase block">Sisa</span>
-                <span class="text-base sm:text-lg font-bold text-navy-900 tabular-nums {{ $isVoid ? 'text-slate-400' : '' }}">
-                    Rp{{ number_format($remaining, 0, ',', '.') }}
-                </span>
+            <!-- 3 Metrics Columns (responsive mobile & desktop) -->
+            <div class="grid grid-cols-1 gap-2.5 border-t border-slate-100 pt-3 sm:grid-cols-3">
+                <div class="bg-slate-50 rounded-lg p-3">
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase block">Total</span>
+                    <span class="text-base sm:text-lg font-bold text-slate-900 tabular-nums {{ $isVoid ? 'line-through text-slate-400' : '' }}">
+                        Rp{{ number_format($invoice->total, 0, ',', '.') }}
+                    </span>
+                </div>
+                <div class="bg-slate-50 rounded-lg p-3">
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase block">Terbayar</span>
+                    <span class="text-base sm:text-lg font-bold text-status-success-icon tabular-nums">
+                        Rp{{ number_format($paid, 0, ',', '.') }}
+                    </span>
+                </div>
+                <div class="bg-slate-50 rounded-lg p-3">
+                    <span class="text-[11px] font-semibold text-slate-500 uppercase block">Sisa</span>
+                    <span class="text-base sm:text-lg font-bold text-navy-900 tabular-nums {{ $isVoid ? 'text-slate-400' : '' }}">
+                        Rp{{ number_format($remaining, 0, ',', '.') }}
+                    </span>
+                </div>
             </div>
         </div>
     </div>
@@ -369,26 +372,29 @@
                     Metode Pembayaran <span class="text-red-500">*</span>
                 </label>
                 @if($isOwner)
-                <div class="grid grid-cols-2 gap-3">
-                    <label class="h-14 border border-slate-300 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-2 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
-                        <input type="radio" name="method" value="transfer" checked class="w-4 h-4 text-blue-600">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-blue-600 text-xl">account_balance</span>
-                            <span class="text-sm font-bold text-slate-800">Transfer</span>
-                        </div>
-                        @else
-                            <input type="hidden" name="method" value="cash">
-                            <p class="rounded-lg bg-emerald-50 p-3 text-base font-semibold text-emerald-900">Pembayaran petugas dicatat sebagai tunai.</p>
-                        @endif
-                    </label>
-                    <label class="h-14 border border-slate-300 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-2 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
-                        <input type="radio" name="method" value="cash" class="w-4 h-4 text-blue-600">
-                        <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-emerald-600 text-xl">payments</span>
-                            <span class="text-sm font-bold text-slate-800">Tunai</span>
-                        </div>
-                    </label>
-                </div>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label class="h-14 border border-slate-300 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-2 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
+                            <input type="radio" name="method" value="transfer" checked class="w-4 h-4 text-blue-600">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-blue-600 text-xl">account_balance</span>
+                                <span class="text-sm font-bold text-slate-800">Transfer</span>
+                            </div>
+                        </label>
+                        <label class="h-14 border border-slate-300 rounded-xl p-3 flex items-center gap-3 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-2 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
+                            <input type="radio" name="method" value="cash" class="w-4 h-4 text-blue-600">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-emerald-600 text-xl">payments</span>
+                                <span class="text-sm font-bold text-slate-800">Tunai</span>
+                            </div>
+                        </label>
+                    </div>
+                @else
+                    <input type="hidden" name="method" value="cash">
+                    <div class="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
+                        <span class="material-symbols-outlined text-emerald-700 text-xl">payments</span>
+                        <span>Pembayaran petugas dicatat sebagai tunai.</span>
+                    </div>
+                @endif
             </div>
 
             <!-- Catatan atau Nomor Referensi -->
