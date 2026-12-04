@@ -94,7 +94,7 @@
                     </p>
                 </div>
             </div>
-            <div data-reveal-card class="flex min-h-36 flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5">
+            <x-gradient-blob-card data-reveal-card inner-class="flex min-h-36 flex-col justify-between p-4">
                 <div class="mb-2 flex items-center gap-1.5 text-slate-500">
                     <x-ui-icon name="request_quote" class="h-5 w-5 text-blue-600" />
                     <span class="text-xs font-semibold text-slate-600">Total Ditagih</span>
@@ -103,8 +103,8 @@
                     <span data-count-up="{{ $billedTotal }}" data-count-prefix="Rp" class="block text-xl font-bold tabular-nums text-slate-900">Rp{{ number_format($billedTotal, 0, ',', '.') }}</span>
                     <span class="text-[11px] text-slate-500">Target bruto periode ini</span>
                 </div>
-            </div>
-            <div data-reveal-card class="flex min-h-36 min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5">
+            </x-gradient-blob-card>
+            <x-gradient-blob-card data-reveal-card inner-class="flex min-h-36 min-w-0 flex-col p-4">
                 <div class="flex items-center gap-1.5 text-slate-500">
                     <x-ui-icon name="check_circle" class="h-5 w-5 text-status-success-icon" />
                     <span class="text-xs font-semibold text-slate-600">Terkonfirmasi</span>
@@ -121,7 +121,7 @@
                         </span>
                     </div>
                 @endif
-            </div>
+            </x-gradient-blob-card>
         </div>
 
         <!-- Grouped Bar/Column Chart: Perbandingan Pendapatan Sewa Bulanan -->

@@ -14,7 +14,7 @@
                 <p class="mt-1 text-sm text-slate-600">Hubungi pemilik kos untuk penugasan properti.</p>
             </div>
         @else
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <x-gradient-blob-card inner-class="p-5 sm:p-6">
                 <h2 class="text-lg font-bold text-navy-900">Buat Laporan Baru</h2>
                 <form method="POST" action="{{ route('staff.reports.store') }}" class="mt-4 space-y-4">
                     @csrf
@@ -45,7 +45,7 @@
                         Kirim Laporan
                     </button>
                 </form>
-            </section>
+            </x-gradient-blob-card>
         @endif
 
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">

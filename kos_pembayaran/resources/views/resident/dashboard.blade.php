@@ -70,26 +70,26 @@
 
                 @if ($activeSection === 'dashboard')
                 <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan penghuni">
-                    <article data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5">
+                    <x-gradient-blob-card data-reveal-card inner-class="p-5">
                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-700"><x-ui-icon name="home_work" class="h-5 w-5" /></span>
                         <h2 class="mt-4 text-sm font-semibold text-slate-600">Status hunian</h2>
                         <p class="mt-1 text-lg font-bold text-amber-900">Belum terhubung</p>
-                    </article>
-                    <article data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5">
+                    </x-gradient-blob-card>
+                    <x-gradient-blob-card data-reveal-card inner-class="p-5">
                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-indigo-50 text-indigo-700"><x-ui-icon name="request_quote" class="h-5 w-5" /></span>
                         <h2 class="mt-4 text-sm font-semibold text-slate-600">Tagihan bulan ini</h2>
                         <p class="mt-1 text-lg font-bold text-slate-800">Belum tersedia</p>
-                    </article>
-                    <article data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5">
+                    </x-gradient-blob-card>
+                    <x-gradient-blob-card data-reveal-card inner-class="p-5">
                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><x-ui-icon name="payments" class="h-5 w-5" /></span>
                         <h2 class="mt-4 text-sm font-semibold text-slate-600">Pembayaran</h2>
                         <p class="mt-1 text-lg font-bold text-slate-800">Belum tersedia</p>
-                    </article>
-                    <article data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5">
+                    </x-gradient-blob-card>
+                    <x-gradient-blob-card data-reveal-card inner-class="p-5">
                         <span class="grid h-11 w-11 place-items-center rounded-xl bg-violet-50 text-violet-700"><x-ui-icon name="campaign" class="h-5 w-5" /></span>
                         <h2 class="mt-4 text-sm font-semibold text-slate-600">Laporan ke pemilik</h2>
                         <p class="mt-1 text-lg font-bold text-slate-800">Siap setelah terhubung</p>
-                    </article>
+                    </x-gradient-blob-card>
                 </section>
 
                 <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Fitur dashboard penghuni">

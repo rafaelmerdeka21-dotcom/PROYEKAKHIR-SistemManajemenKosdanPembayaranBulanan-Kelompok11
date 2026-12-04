@@ -53,26 +53,26 @@
 
         @if ($activeSection === 'dashboard')
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan penghuni">
-            <article data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5">
+            <x-gradient-blob-card data-reveal-card inner-class="p-4">
                 <p class="text-sm font-semibold text-slate-600">Tagihan aktif</p>
                 <p data-count-up="{{ $openInvoiceCount }}" class="mt-2 text-2xl font-extrabold tabular-nums text-navy-900">{{ $openInvoiceCount }}</p>
                 <p class="mt-1 text-xs text-slate-500">Perlu dibayar atau dikonfirmasi</p>
-            </article>
-            <article data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5">
+            </x-gradient-blob-card>
+            <x-gradient-blob-card data-reveal-card inner-class="p-4">
                 <p class="text-sm font-semibold text-slate-600">Sisa tagihan</p>
                 <p data-count-up="{{ $outstandingTotal }}" data-count-prefix="Rp" class="mt-2 text-xl font-extrabold tabular-nums text-navy-900">Rp{{ number_format($outstandingTotal, 0, ',', '.') }}</p>
                 <p class="mt-1 text-xs text-slate-500">Total dari semua periode</p>
-            </article>
-            <article data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5">
+            </x-gradient-blob-card>
+            <x-gradient-blob-card data-reveal-card inner-class="p-4">
                 <p class="text-sm font-semibold text-slate-600">Menunggu validasi</p>
                 <p data-count-up="{{ $pendingPaymentCount }}" class="mt-2 text-2xl font-extrabold tabular-nums text-amber-900">{{ $pendingPaymentCount }}</p>
                 <p class="mt-1 text-xs text-slate-500">Pembayaran menunggu pemilik</p>
-            </article>
-            <article data-reveal-card class="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/5">
+            </x-gradient-blob-card>
+            <x-gradient-blob-card data-reveal-card inner-class="p-4">
                 <p class="text-sm font-semibold text-slate-600">Laporan terkirim</p>
                 <p data-count-up="{{ $reports->count() }}" class="mt-2 text-2xl font-extrabold tabular-nums text-navy-900">{{ $reports->count() }}</p>
                 <p class="mt-1 text-xs text-slate-500">Catatan yang Anda kirim</p>
-            </article>
+            </x-gradient-blob-card>
         </section>
         @endif
 
