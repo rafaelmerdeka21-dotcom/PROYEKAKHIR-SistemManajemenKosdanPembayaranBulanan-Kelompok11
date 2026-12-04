@@ -1,58 +1,151 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KosKu — Sistem Manajemen Kos & Pembayaran Bulanan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**KosKu** adalah aplikasi web manajemen rumah kos berbasis **Laravel** yang dirancang untuk membantu pemilik kos, penjaga/petugas, dan penghuni mengelola data kamar, tagihan sewa bulanan, konfirmasi bukti pembayaran, laporan kebersihan, serta komunikasi keluhan dalam satu sistem yang terintegrasi.
 
-## About Laravel
+- **Link Hosting (Production):** https://kospembayaran.vercel.app/
+- **Repository GitHub:** https://github.com/rafaelmerdeka21-dotcom/PROYEKAKHIR-SistemManajemenKosdanPembayaranBulanan-Kelompok11.git
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Teknologi yang Digunakan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** PHP 8.3+, Laravel 13, Laravel Breeze, Laravel Sanctum
+- **Frontend:** Blade Templates, Tailwind CSS 3, Alpine.js 3, Vite 8
+- **Database:** PostgreSQL (Supabase) / SQLite
+- **Deployment:** Vercel (`vercel-php`)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Petunjuk Instalasi Lokal
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Clone repository:**
+   ```bash
+   git clone https://github.com/rafaelmerdeka21-dotcom/PROYEKAKHIR-SistemManajemenKosdanPembayaranBulanan-Kelompok11.git
+   cd PROYEKAKHIR-SistemManajemenKosdanPembayaranBulanan-Kelompok11/kos_pembayaran
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+2. **Install dependensi PHP & Node.js:**
+   ```bash
+   composer install
+   npm install
+   ```
 
-## Agentic Development
+3. **Konfigurasi environment (`.env`):**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan konfigurasi database (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) pada file `.env`.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+4. **Jalankan migrasi & seeder database:**
+   ```bash
+   php artisan migrate --seed
+   ```
+   > Akun default Pemilik dari seeder:
+   > - Email: `pemilik@kosku.id`
+   > - Password: sesuai `ADMIN_PASSWORD` di `.env` (default `password123`)
 
-```bash
-composer require laravel/boost --dev
+5. **Build aset frontend & jalankan server lokal:**
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+   Atau untuk mode pengembangan (*hot reload*):
+   ```bash
+   npm run dev
+   ```
+   Buka aplikasi di browser melalui `http://127.0.0.1:8000`.
 
-php artisan boost:install
-```
+---
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Daftar Fitur Berdasarkan Role
 
-## Contributing
+### 1. Pemilik (`owner`)
+- **Dashboard & Grafik Pendapatan:**
+  - Ringkasan status bayar bulanan (*Belum Tertagih*, *Total Ditagih*, *Terkonfirmasi*) per properti kos dan per periode bulan.
+  - Grafik batang perbandingan pendapatan sewa 6 bulan terakhir (terpisah untuk setiap properti kos).
+  - Pencarian cepat kamar/penghuni dan filter status (*Semua*, *Terlambat*, *Sebagian*, *Belum bayar*, *Lunas*, *Kosong*).
+- **Kamar & Penyewa:**
+  - Kelola properti kos dan kamar (tambah, ubah tipe/tarif kamar, foto kamar, hapus kamar kosong).
+  - **Catat Penghuni Masuk (Check-In)** dengan pemilih cepat dari daftar akun penghuni terdaftar (auto-fill email & WhatsApp), tarif otomatis sesuai tipe kamar, dan pencatatan deposit.
+  - **Pindah Kamar** (tarif sewa otomatis menyesuaikan tarif asli kamar tujuan), **Checkout**, dan **Penyelesaian Deposit**.
+- **Direktori Penghuni Terdaftar:**
+  - Melihat seluruh akun penghuni yang sudah registrasi beserta email, nomor WhatsApp, dan status huniannya (*Belum terhubung kamar* / *Menghuni kamar*).
+- **Pembayaran & Tagihan:**
+  - Daftar tagihan *Perlu Ditagih* + pengiriman pengingat tagihan via WhatsApp.
+  - Melihat bukti foto transfer yang diunggah penghuni, lalu **Konfirmasi** atau **Batalkan** pembayaran.
+  - Pengelolaan denda keterlambatan (termasuk penghapusan/waive denda) dan pembatalan tagihan (*void*).
+- **Laporan Keuangan:**
+  - Rekap pemasukan bulanan dan ekspor laporan ke format CSV.
+- **Komunikasi & Monitoring:**
+  - **Laporan Penghuni:** Membaca keluhan/laporan dari penghuni dan mengirim respon/balasan.
+  - **Laporan Kebersihan:** Memantau riwayat & foto bukti pembersihan mingguan yang dikirim petugas.
+  - **Laporan Petugas:** Membaca laporan kebutuhan/kerusakan dari petugas dan mengirim respon/balasan.
+- **Pengaturan & Kelola Petugas:**
+  - Mengatur data kos (rekening tujuan transfer, aturan denda, template pesan WhatsApp).
+  - Mengundang petugas baru melalui tautan undangan, mengatur penugasan properti, reset password petugas, dan aktif/nonaktifkan akun petugas.
+- **Konfirmasi Logout:** Pop-up validasi sebelum keluar dari sesi akun.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2. Penghuni (`resident`)
+- **Registrasi & Login Mandiri:**
+  - Pendaftaran akun mandiri dengan Nama Lengkap, Email, Nomor WhatsApp, dan Kata Sandi.
+- **Dashboard Hunian:**
+  - Ringkasan kamar yang ditempati, properti kos, tagihan aktif, total sisa tagihan, dan pembayaran menunggu konfirmasi.
+- **Tagihan Kamar:**
+  - Melihat rincian tagihan bulanan (sewa kamar, listrik/tambahan, denda), jumlah terbayar, sisa tagihan, dan status (*Belum bayar*, *Sebagian*, *Terlambat*, *Lunas*).
+- **Pembayaran & Unggah Bukti Transfer:**
+  - Melihat informasi rekening tujuan transfer milik kos.
+  - Mengirim bukti transfer (1–3 foto JPG/PNG) dengan nominal, tanggal transfer, dan catatan, disertai pop-up konfirmasi pengiriman dan pantauan status (*Menunggu konfirmasi* / *Terkonfirmasi*).
+- **Laporan kepada Pemilik:**
+  - Mengirim laporan/keluhan terkait kamar atau hunian, serta melihat status laporan (*Menunggu respon* / *Sudah direspon*) beserta balasan dari pemilik.
+- **Kelola Profil (Tersinkronisasi):**
+  - Memperbarui Nama Lengkap, Email, Nomor WhatsApp, dan Kata Sandi. Perubahan nama & nomor WhatsApp otomatis tersinkron ke data penyewa pada akun pemilik.
+- **Konfirmasi Logout:** Pop-up validasi sebelum keluar dari sesi akun.
 
-## Code of Conduct
+### 3. Penjaga / Petugas (`staff`)
+- **Masuk via Undangan Pemilik:**
+  - Aktivasi akun petugas menggunakan tautan undangan resmi yang diberikan pemilik kos.
+- **Dashboard Operasional:**
+  - Memantau status kamar, penghuni, dan tagihan pada properti kos yang ditugaskan.
+  - Melihat detail tagihan dan membantu mencatat pembayaran tunai serta mengonfirmasi pembayaran sesuai hak akses penugasan.
+- **Kebersihan (Laporan Mingguan):**
+  - Indikator status mingguan (*Minggu ini sudah lapor* / *Belum lapor minggu ini*).
+  - Mengunggah bukti foto pembersihan area kos (1x seminggu), tanggal, area yang dibersihkan, dan catatan.
+- **Lapor Petugas:**
+  - Mengirim laporan kebutuhan alat kebersihan atau kerusakan fasilitas umum di luar penghuni kepada pemilik kos, lengkap dengan status & balasan dari pemilik.
+- **Profil Petugas & Konfirmasi Logout:** Melihat profil akun petugas serta pop-up konfirmasi saat logout.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Alur Penggunaan
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### A. Alur Pemilik
+1. **Login** menggunakan akun Pemilik melalui halaman `/login`.
+2. **Atur Kos & Rekening:** Buka menu **Pengaturan kos** untuk memastikan informasi rekening bank, aturan denda, dan template pesan WhatsApp sudah sesuai.
+3. **Tambah Kamar:** Buka menu **Kamar & penyewa**, tambahkan kamar beserta tipe, tarif bulanan, dan foto kamar.
+4. **Terima Penghuni Masuk:**
+   - Cek menu **Penghuni terdaftar** untuk melihat calon penyewa yang sudah registrasi.
+   - Pilih kamar kosong di **Kamar & penyewa** → klik **Catat Penghuni Masuk** → pilih calon penghuni dari dropdown (Email & No. WhatsApp terisi otomatis) → isi tanggal masuk & deposit → simpan.
+5. **Pantau & Validasi Pembayaran:**
+   - Tagihan bulanan dibuat otomatis oleh sistem.
+   - Saat penghuni mengunggah bukti transfer, buka detail tagihan → **Lihat bukti** → klik **Konfirmasi pembayaran**.
+6. **Kelola Petugas & Laporan:**
+   - Undang penjaga melalui **Kelola petugas** dan tentukan properti yang ditugaskan.
+   - Tinjau serta balas **Laporan penghuni** dan **Laporan petugas**, serta pantau foto bukti di **Laporan kebersihan**.
 
-## License
+### B. Alur Penghuni
+1. **Daftar Akun:** Buka halaman `/register`, isi Nama Lengkap, Email, No. WhatsApp, dan Password, lalu daftar.
+2. **Penautan Kamar:** Setelah mendaftar, penghuni dapat masuk ke dashboard penghuni; informasi kamar & tagihan akan tampil setelah pemilik menautkan akun ke kamar.
+3. **Cek & Bayar Tagihan:**
+   - Buka menu **Tagihan** untuk melihat rincian biaya dan jatuh tempo.
+   - Buka menu **Bayar**, lihat rekening tujuan transfer, lalu unggah foto bukti transfer dan klik **Kirim untuk diperiksa**.
+   - Setelah muncul pop-up konfirmasi pengiriman, tunggu pemilik memvalidasi pembayaran hingga status berubah menjadi **Terkonfirmasi / Lunas**.
+4. **Lapor Kendala & Kelola Profil:**
+   - Gunakan menu **Laporan** untuk mengirim keluhan ke pemilik dan memantau balasannya.
+   - Gunakan menu **Profil** jika perlu memperbarui nomor WhatsApp, nama, email, atau password.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### C. Alur Penjaga / Petugas
+1. **Aktivasi Akun:** Buka tautan undangan dari pemilik (`/undangan-petugas/{token}`), buat kata sandi, lalu login di `/login`.
+2. **Pantau Hunian:** Buka **Dashboard** untuk melihat status kamar dan tagihan pada kos yang ditugaskan.
+3. **Laporan Kebersihan Mingguan:** Buka menu **Kebersihan**, pilih properti kos, isi tanggal & area yang dibersihkan, lalu unggah foto bukti pembersihan.
+4. **Lapor Kebutuhan / Kerusakan:** Buka menu **Lapor petugas** jika ada perlengkapan kebersihan yang habis atau kerusakan area umum, lalu pantau respon pemilik pada halaman yang sama.
