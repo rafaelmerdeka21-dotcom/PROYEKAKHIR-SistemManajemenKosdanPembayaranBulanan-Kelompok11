@@ -6,6 +6,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PerluDitagihController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegisteredResidentController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResidentPortalController;
 use App\Http\Controllers\ResidentReportController;
@@ -40,6 +41,8 @@ Route::middleware(['auth', 'account.active', 'role:resident'])->group(function (
     Route::post('/penghuni/dashboard/laporan', [ResidentPortalController::class, 'storeReport'])
         ->middleware('throttle:10,1')
         ->name('resident.reports.store');
+    Route::put('/penghuni/profil', [ResidentPortalController::class, 'updateProfile'])
+        ->name('resident.profile.update');
 });
 
 Route::middleware(['auth', 'account.active', 'role:owner,staff'])->group(function () {
@@ -108,6 +111,7 @@ Route::middleware(['auth', 'account.active', 'role:owner,staff'])->group(functio
         Route::post('/pembayaran/{payment}/cancel', [PaymentController::class, 'cancel'])->name('payments.cancel');
 
         // 4. Kamar & Hunian (FR-2, FR-3, FR-9)
+        Route::get('/penghuni-terdaftar', [RegisteredResidentController::class, 'index'])->name('owner.residents.index');
         Route::get('/kamar', [RoomController::class, 'index'])->name('rooms.index');
         Route::post('/kamar', [RoomController::class, 'store'])->name('rooms.store');
         Route::put('/kamar/{room}', [RoomController::class, 'update'])->name('rooms.update');

@@ -300,12 +300,11 @@
 
         @if ($activeSection === 'profil')
         <section id="resident-profile" tabindex="-1" data-reveal-card class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-900/5 sm:p-6" aria-labelledby="resident-profile-heading">
-            <div class="flex flex-wrap items-center justify-between gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
                 <div>
-                    <h2 id="resident-profile-heading" class="text-xl font-bold text-navy-900">Profil penghuni</h2>
-                    <p class="mt-2 text-base font-semibold text-slate-800">{{ auth()->user()->name }}</p>
-                    <p class="mt-1 text-sm text-slate-600">{{ auth()->user()->email }}</p>
+                    <h2 id="resident-profile-heading" class="text-xl font-bold text-navy-900">Kelola Profil Penghuni</h2>
                     <p class="mt-1 text-sm text-slate-600">{{ $tenancy->room->property->name }} · Kamar {{ $tenancy->room->number }}</p>
+                    <p class="mt-0.5 text-xs text-slate-500">Perubahan nama dan nomor WhatsApp otomatis tersinkron ke data penyewa di akun pemilik.</p>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -315,6 +314,42 @@
                     </button>
                 </form>
             </div>
+
+            <form method="POST" action="{{ route('resident.profile.update') }}" class="mt-5 space-y-4">
+                @csrf
+                @method('PUT')
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="profile-name" class="block text-sm font-semibold text-slate-800">Nama lengkap</label>
+                        <input id="profile-name" name="name" type="text" required maxlength="255" value="{{ old('name', auth()->user()->name) }}" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900">
+                        @error('name')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="profile-email" class="block text-sm font-semibold text-slate-800">Email</label>
+                        <input id="profile-email" name="email" type="email" required maxlength="255" value="{{ old('email', auth()->user()->email) }}" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900">
+                        @error('email')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+                <div>
+                    <label for="profile-wa" class="block text-sm font-semibold text-slate-800">Nomor WhatsApp</label>
+                    <input id="profile-wa" name="whatsapp_number" type="tel" required maxlength="30" value="{{ old('whatsapp_number', auth()->user()->whatsapp_number ?: $tenancy->tenant->whatsapp_number) }}" placeholder="Contoh: 081234567890" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400">
+                    @error('whatsapp_number')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+                </div>
+                <div class="grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2">
+                    <div>
+                        <label for="profile-password" class="block text-sm font-semibold text-slate-800">Kata sandi baru (opsional)</label>
+                        <input id="profile-password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Kosongkan jika tidak diganti" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400">
+                        @error('password')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="profile-password-confirm" class="block text-sm font-semibold text-slate-800">Konfirmasi kata sandi baru</label>
+                        <input id="profile-password-confirm" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi baru" class="mt-1 min-h-12 w-full rounded-lg border border-slate-400 bg-white px-3 text-base text-slate-900 placeholder:text-slate-400">
+                    </div>
+                </div>
+                <button type="submit" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-800 px-5 text-base font-semibold text-white transition hover:bg-blue-900">
+                    Simpan Perubahan Profil
+                </button>
+            </form>
         </section>
         @endif
 

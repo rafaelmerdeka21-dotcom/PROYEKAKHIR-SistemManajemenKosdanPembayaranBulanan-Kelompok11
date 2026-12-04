@@ -12,9 +12,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Throwable;
@@ -92,6 +94,77 @@ class ResidentPortalController extends Controller
         ]);
 
         return back()->with('toast_success', 'Laporan berhasil dikirim kepada pemilik kos.');
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $resident = $request->user();
+        abort_unless($resident instanceof User && $resident->isResident(), 403);
+
+        $email = $request->input('email');
+        if (is_string($email)) {
+            $request->merge(['email' => Str::lower(trim($email))]);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($resident->id)],
+            'whatsapp_number' => ['required', 'string', 'max:30'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.unique' => 'Email ini sudah digunakan akun lain.',
+            'whatsapp_number.required' => 'Nomor WhatsApp wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal :min karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
+
+        $digits = preg_replace('/\D+/', '', $validated['whatsapp_number']) ?? '';
+        if (str_starts_with($digits, '0')) {
+            $digits = '62'.substr($digits, 1);
+        } elseif ($digits !== '' && ! str_starts_with($digits, '62')) {
+            $digits = '62'.$digits;
+        }
+        if ($digits === '' || strlen($digits) < 9) {
+            throw ValidationException::withMessages([
+                'whatsapp_number' => 'Masukkan nomor WhatsApp yang valid (minimal 9 digit).',
+            ]);
+        }
+        $normalizedWhatsapp = '+'.$digits;
+
+        DB::transaction(function () use ($resident, $validated, $normalizedWhatsapp): void {
+            $userAttributes = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+            ];
+
+            if (Schema::hasColumn('users', 'whatsapp_number')) {
+                $userAttributes['whatsapp_number'] = $normalizedWhatsapp;
+            }
+
+            if (! empty($validated['password'])) {
+                $userAttributes['password'] = Hash::make($validated['password']);
+            }
+
+            $resident->update($userAttributes);
+
+            // Sync with linked Tenant records so Owner views always stay up to date
+            $resident->tenancies()
+                ->with('tenant')
+                ->get()
+                ->each(function (Tenancy $tenancy) use ($validated, $normalizedWhatsapp): void {
+                    if ($tenancy->tenant) {
+                        $tenancy->tenant->update([
+                            'name' => $validated['name'],
+                            'whatsapp_number' => $normalizedWhatsapp,
+                        ]);
+                    }
+                });
+        });
+
+        return back()->with('toast_success', 'Profil berhasil diperbarui dan disinkronkan dengan data hunian.');
     }
 
     private function renderPortal(Tenancy $tenancy, string $proofAction, string $activeSection): Response

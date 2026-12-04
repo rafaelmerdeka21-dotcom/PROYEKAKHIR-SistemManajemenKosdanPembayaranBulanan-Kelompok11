@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -28,7 +29,8 @@ class RegisteredUserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8'],
+            'whatsapp_number' => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
@@ -36,15 +38,28 @@ class RegisteredUserController extends Controller
             'email.unique' => 'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi harus memiliki minimal :min karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
-        $resident = User::create([
+        $attributes = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => 'resident',
             'status' => 'active',
-        ]);
+        ];
+
+        if (Schema::hasColumn('users', 'whatsapp_number') && ! empty($validated['whatsapp_number'])) {
+            $digits = preg_replace('/\D+/', '', $validated['whatsapp_number']) ?? '';
+            if (str_starts_with($digits, '0')) {
+                $digits = '62'.substr($digits, 1);
+            } elseif ($digits !== '' && ! str_starts_with($digits, '62')) {
+                $digits = '62'.$digits;
+            }
+            $attributes['whatsapp_number'] = $digits !== '' ? '+'.$digits : null;
+        }
+
+        $resident = User::create($attributes);
 
         Auth::login($resident);
         $request->session()->regenerate();

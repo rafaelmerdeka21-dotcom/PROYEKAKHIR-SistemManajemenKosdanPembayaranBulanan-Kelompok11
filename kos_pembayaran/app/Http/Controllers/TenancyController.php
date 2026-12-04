@@ -141,9 +141,17 @@ class TenancyController extends Controller
                 ->withErrors(['room' => "Tentukan tipe kamar {$room->number} sebelum mencatat penghuni masuk."]);
         }
 
+        $registeredResidents = User::query()
+            ->where('role', 'resident')
+            ->where('status', 'active')
+            ->whereDoesntHave('activeTenancy')
+            ->orderBy('name')
+            ->get(['id', 'name', 'email', 'whatsapp_number']);
+
         return view('tenancies.create_checkin', [
             'room' => $room,
             'property' => $room->property,
+            'registeredResidents' => $registeredResidents,
         ]);
     }
 

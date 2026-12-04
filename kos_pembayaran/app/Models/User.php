@@ -14,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'status', 'auth_version', 'last_login_at', 'profile_photo_path'])]
+#[Fillable(['name', 'email', 'whatsapp_number', 'password', 'role', 'status', 'auth_version', 'last_login_at', 'profile_photo_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {

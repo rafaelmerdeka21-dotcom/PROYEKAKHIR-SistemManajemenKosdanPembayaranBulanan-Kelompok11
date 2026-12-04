@@ -10,6 +10,7 @@
             ],
             'Penghuni' => [
                 ['label' => 'Kamar & penyewa', 'icon' => 'meeting_room', 'route' => 'rooms.index', 'active' => ['rooms.*', 'tenancies.*']],
+                ['label' => 'Penghuni terdaftar', 'icon' => 'group', 'route' => 'owner.residents.index', 'active' => ['owner.residents.*']],
             ],
             'Keuangan' => [
                 ['label' => 'Pembayaran', 'icon' => 'notifications_active', 'route' => 'perlu_ditagih.index', 'active' => ['perlu_ditagih.*']],

@@ -16,6 +16,31 @@
         <form method="POST" action="{{ route('tenancies.store', $room->id) }}" aria-labelledby="check-in-title" class="space-y-5" id="checkInForm">
             @csrf
 
+            @if ($registeredResidents->isNotEmpty())
+                <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
+                    <label for="registered_resident_picker" class="block text-sm font-semibold text-navy-900">
+                        Pilih dari Penghuni Terdaftar (Otomatis isi Email &amp; WA)
+                    </label>
+                    <select
+                        id="registered_resident_picker"
+                        onchange="fillResidentFromPicker(this)"
+                        class="mt-2 min-h-11 w-full rounded-lg border border-blue-300 bg-white px-3 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                    >
+                        <option value="">-- Pilih calon penghuni yang sudah registrasi --</option>
+                        @foreach ($registeredResidents as $candidate)
+                            <option
+                                value="{{ $candidate->id }}"
+                                data-email="{{ $candidate->email }}"
+                                data-whatsapp="{{ $candidate->whatsapp_number ?? '' }}"
+                            >
+                                {{ $candidate->name }} — {{ $candidate->email }}{{ $candidate->whatsapp_number ? ' (' . $candidate->whatsapp_number . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1.5 text-xs text-slate-600">Atau ketik manual email &amp; nomor WhatsApp di kolom bawah ini.</p>
+                </div>
+            @endif
+
             <div>
                 <label for="resident_email" class="block text-sm font-semibold text-slate-700 mb-1.5">
                     Email akun Penghuni <span class="text-red-500">*</span>
@@ -156,7 +181,23 @@
         } else if (cleaned.startsWith('8')) {
             cleaned = '62' + cleaned;
         }
-        document.getElementById('previewNumber').textContent = '+' + cleaned;
+        document.getElementById('previewNumber').textContent = cleaned ? '+' + cleaned : '+62 ...';
+    }
+
+    function fillResidentFromPicker(selectEl) {
+        const option = selectEl.options[selectEl.selectedIndex];
+        if (!option || !option.value) {
+            return;
+        }
+        const emailInput = document.getElementById('resident_email');
+        const waInput = document.getElementById('whatsapp_number');
+        if (emailInput) {
+            emailInput.value = option.dataset.email || '';
+        }
+        if (waInput) {
+            waInput.value = option.dataset.whatsapp || '';
+            normalizePhoneDisplay(waInput.value);
+        }
     }
 
 </script>
