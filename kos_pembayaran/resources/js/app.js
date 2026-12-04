@@ -373,10 +373,9 @@ document.addEventListener('submit', (event) => {
         return;
     }
 
-    if (form.matches('[data-confirm-form]')) {
-        if (!window.confirm(form.dataset.confirmMessage || 'Lanjutkan tindakan ini?')) {
-            event.preventDefault();
-        }
+    if (form.matches('[data-confirm-form]') && form.dataset.actionConfirmed !== 'true') {
+        event.preventDefault();
+        openActionConfirmDialog(form);
         return;
     }
 
@@ -412,6 +411,50 @@ function openLogoutConfirmDialog(targetForm) {
         confirmBtn.onclick = () => {
             dialog.close();
             targetForm.dataset.logoutConfirmed = 'true';
+            targetForm.submit();
+        };
+    }
+
+    dialog.showModal();
+}
+
+function openActionConfirmDialog(targetForm) {
+    const dialog = document.getElementById('kosku-action-confirm-dialog');
+    const message = targetForm.dataset.confirmMessage || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+    const title = targetForm.dataset.confirmTitle || 'Konfirmasi Tindakan';
+
+    if (!(dialog instanceof HTMLDialogElement) || typeof dialog.showModal !== 'function') {
+        if (window.confirm(message)) {
+            targetForm.dataset.actionConfirmed = 'true';
+            targetForm.submit();
+        }
+        return;
+    }
+
+    const titleEl = dialog.querySelector('[data-confirm-title]');
+    const messageEl = dialog.querySelector('[data-confirm-message]');
+    if (titleEl) {
+        titleEl.textContent = title;
+    }
+    if (messageEl) {
+        messageEl.textContent = message;
+    }
+
+    if (dialog.dataset.bound !== 'true') {
+        dialog.dataset.bound = 'true';
+        dialog.querySelector('[data-confirm-cancel]')?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (e) => {
+            if (e.target === dialog) {
+                dialog.close();
+            }
+        });
+    }
+
+    const proceedBtn = dialog.querySelector('[data-confirm-proceed]');
+    if (proceedBtn) {
+        proceedBtn.onclick = () => {
+            dialog.close();
+            targetForm.dataset.actionConfirmed = 'true';
             targetForm.submit();
         };
     }
