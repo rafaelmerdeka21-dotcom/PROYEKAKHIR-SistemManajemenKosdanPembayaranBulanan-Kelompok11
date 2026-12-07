@@ -1,10 +1,10 @@
-const CELL_SIZE = 55;
-const INFLUENCE_RADIUS = 260;
-const MAX_WARP = 24;
-const DOT_SPACING = 28;
-const LERP_SPEED = 0.08;
-const NODE_BASE_RADIUS = 1.8;
-const NODE_ACTIVE_RADIUS = 3.2;
+const CELL_SIZE = 72;
+const INFLUENCE_RADIUS = 240;
+const MAX_WARP = 20;
+const DOT_SPACING = 32;
+const LERP_SPEED = 0.12;
+const NODE_BASE_RADIUS = 1.6;
+const NODE_ACTIVE_RADIUS = 3.0;
 
 function lerpN(a, b, t) {
     return a + (b - a) * t;
@@ -23,6 +23,7 @@ function getThemePalette() {
 
     if (isDark) {
         return {
+            key: 'dark',
             bg: '#161618',
             dot: 'rgba(255,255,255,0.05)',
             lineBase: { r: 255, g: 255, b: 255, a: 0.13 },
@@ -35,6 +36,7 @@ function getThemePalette() {
     }
 
     return {
+        key: 'light',
         bg: '#f8fafc',
         dot: 'rgba(15,23,42,0.045)',
         lineBase: { r: 15, g: 23, b: 42, a: 0.075 },
@@ -54,24 +56,28 @@ function getWarpedPoint(gx, gy, col, row, mouse, ripples, cols, rows) {
 
     const dx = gx - mouse.x;
     const dy = gy - mouse.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    const proximity = Math.max(0, 1 - dist / INFLUENCE_RADIUS) * pinFactor;
+    const distSq = dx * dx + dy * dy;
+    const radiusSq = INFLUENCE_RADIUS * INFLUENCE_RADIUS;
+    const dist = distSq < radiusSq ? Math.sqrt(distSq) : INFLUENCE_RADIUS + 1;
+    const proximity = dist < INFLUENCE_RADIUS ? Math.max(0, 1 - dist / INFLUENCE_RADIUS) * pinFactor : 0;
 
     let rx = 0;
     let ry = 0;
 
-    for (const r of ripples) {
-        const rdx = gx - r.x;
-        const rdy = gy - r.y;
-        const rdist = Math.sqrt(rdx * rdx + rdy * rdy);
-        const waveWidth = 55;
-        const diff = rdist - r.radius;
-        if (Math.abs(diff) < waveWidth) {
-            const strength = (1 - Math.abs(diff) / waveWidth) * r.opacity * 18 * pinFactor;
-            const angle = Math.atan2(rdy, rdx);
-            const sign = diff < 0 ? -1 : 1;
-            rx += Math.cos(angle) * strength * sign * -1;
-            ry += Math.sin(angle) * strength * sign * -1;
+    if (ripples.length > 0) {
+        for (const r of ripples) {
+            const rdx = gx - r.x;
+            const rdy = gy - r.y;
+            const rdist = Math.sqrt(rdx * rdx + rdy * rdy);
+            const waveWidth = 55;
+            const diff = rdist - r.radius;
+            if (Math.abs(diff) < waveWidth) {
+                const strength = (1 - Math.abs(diff) / waveWidth) * r.opacity * 18 * pinFactor;
+                const angle = Math.atan2(rdy, rdx);
+                const sign = diff < 0 ? -1 : 1;
+                rx += Math.cos(angle) * strength * sign * -1;
+                ry += Math.sin(angle) * strength * sign * -1;
+            }
         }
     }
 
@@ -98,16 +104,39 @@ function initKineticGrid() {
         return;
     }
 
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) {
         return;
     }
+
+    // Offscreen cache for static background + dot texture so we don't redraw 2000+ arcs every frame.
+    const bgCanvas = document.createElement('canvas');
+    const bgCtx = bgCanvas.getContext('2d', { alpha: false });
+    let cachedBgKey = '';
 
     const mouse = { x: -9999, y: -9999 };
     const targetMouse = { x: -9999, y: -9999 };
     const ripples = [];
     const size = { w: 0, h: 0 };
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rafId = 0;
+
+    const rebuildStaticBg = (theme) => {
+        if (!bgCtx || !size.w || !size.h) {
+            return;
+        }
+        bgCanvas.width = size.w;
+        bgCanvas.height = size.h;
+        bgCtx.fillStyle = theme.bg;
+        bgCtx.fillRect(0, 0, size.w, size.h);
+        bgCtx.fillStyle = theme.dot;
+        for (let x = DOT_SPACING / 2; x < size.w; x += DOT_SPACING) {
+            for (let y = DOT_SPACING / 2; y < size.h; y += DOT_SPACING) {
+                bgCtx.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
+            }
+        }
+        cachedBgKey = `${theme.key}:${size.w}x${size.h}`;
+    };
 
     const setSize = () => {
         const w = window.innerWidth;
@@ -116,6 +145,7 @@ function initKineticGrid() {
         canvas.height = h;
         size.w = w;
         size.h = h;
+        cachedBgKey = '';
     };
 
     const draw = (now) => {
@@ -125,22 +155,18 @@ function initKineticGrid() {
         }
 
         const theme = getThemePalette();
-
-        ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = theme.bg;
-        ctx.fillRect(0, 0, W, H);
-
-        // Static background dot texture
-        ctx.fillStyle = theme.dot;
-        for (let x = DOT_SPACING / 2; x < W; x += DOT_SPACING) {
-            for (let y = DOT_SPACING / 2; y < H; y += DOT_SPACING) {
-                ctx.beginPath();
-                ctx.arc(x, y, 0.7, 0, Math.PI * 2);
-                ctx.fill();
-            }
+        const bgKey = `${theme.key}:${W}x${H}`;
+        if (cachedBgKey !== bgKey) {
+            rebuildStaticBg(theme);
         }
 
-        // Update ripples
+        if (bgCtx) {
+            ctx.drawImage(bgCanvas, 0, 0);
+        } else {
+            ctx.fillStyle = theme.bg;
+            ctx.fillRect(0, 0, W, H);
+        }
+
         for (let i = ripples.length - 1; i >= 0; i--) {
             const r = ripples[i];
             const age = (now - r.born) / 1000;
@@ -151,7 +177,6 @@ function initKineticGrid() {
             }
         }
 
-        // Build warped grid
         const cols = Math.max(2, Math.ceil(W / CELL_SIZE)) + 1;
         const rows = Math.max(2, Math.ceil(H / CELL_SIZE)) + 1;
         const cellW = W / (cols - 1);
@@ -164,16 +189,7 @@ function initKineticGrid() {
             pts[row] = [];
             prox[row] = [];
             for (let col = 0; col < cols; col++) {
-                const result = getWarpedPoint(
-                    col * cellW,
-                    row * cellH,
-                    col,
-                    row,
-                    mouse,
-                    ripples,
-                    cols,
-                    rows,
-                );
+                const result = getWarpedPoint(col * cellW, row * cellH, col, row, mouse, ripples, cols, rows);
                 pts[row][col] = result.pt;
                 prox[row][col] = result.proximity;
             }
@@ -204,7 +220,6 @@ function initKineticGrid() {
             }
         }
 
-        // Intersection nodes
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < cols; col++) {
                 const p = pts[row][col];
@@ -212,14 +227,11 @@ function initKineticGrid() {
                 const t = pr * pr * (3 - 2 * pr);
                 const r = lerpN(NODE_BASE_RADIUS, NODE_ACTIVE_RADIUS, t);
 
-                if (t > 0.3) {
-                    const glowR = r + lerpN(0, 6, (t - 0.3) / 0.7);
-                    const grd = ctx.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, glowR);
-                    grd.addColorStop(0, `rgba(${theme.glow},${(t * 0.3).toFixed(3)})`);
-                    grd.addColorStop(1, `rgba(${theme.glow},0)`);
+                if (t > 0.35) {
+                    const glowR = r + lerpN(0, 5, (t - 0.35) / 0.65);
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
-                    ctx.fillStyle = grd;
+                    ctx.fillStyle = `rgba(${theme.glow},${(t * 0.2).toFixed(3)})`;
                     ctx.fill();
                 }
 
@@ -230,7 +242,6 @@ function initKineticGrid() {
             }
         }
 
-        // Ripple rings
         for (const r of ripples) {
             const safeRadius = Math.max(0, r.radius);
             ctx.beginPath();
@@ -241,25 +252,52 @@ function initKineticGrid() {
         }
     };
 
+    const scheduleFrame = () => {
+        if (!rafId && !document.hidden) {
+            rafId = requestAnimationFrame(animate);
+        }
+    };
+
+    const animate = (now) => {
+        rafId = 0;
+        mouse.x = lerpN(mouse.x, targetMouse.x, LERP_SPEED);
+        mouse.y = lerpN(mouse.y, targetMouse.y, LERP_SPEED);
+        draw(now);
+
+        const mouseSettled =
+            Math.abs(mouse.x - targetMouse.x) < 0.25 && Math.abs(mouse.y - targetMouse.y) < 0.25;
+
+        if (!mouseSettled || ripples.length > 0) {
+            scheduleFrame();
+        }
+    };
+
     setSize();
+    draw(performance.now());
+
     window.addEventListener('resize', () => {
         setSize();
-        if (prefersReducedMotion) {
-            draw(performance.now());
-        }
+        draw(performance.now());
     });
 
-    if (prefersReducedMotion) {
+    const themeObserver = new MutationObserver(() => {
         draw(performance.now());
-        const observer = new MutationObserver(() => draw(performance.now()));
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    if (prefersReducedMotion) {
         return;
     }
 
     window.addEventListener('mousemove', (e) => {
+        if (targetMouse.x === -9999) {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        }
         targetMouse.x = e.clientX;
         targetMouse.y = e.clientY;
-    });
+        scheduleFrame();
+    }, { passive: true });
 
     window.addEventListener('click', (e) => {
         ripples.push({
@@ -269,16 +307,14 @@ function initKineticGrid() {
             opacity: 1,
             born: performance.now(),
         });
+        scheduleFrame();
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            scheduleFrame();
+        }
     });
-
-    const animate = (now) => {
-        mouse.x = lerpN(mouse.x, targetMouse.x, LERP_SPEED);
-        mouse.y = lerpN(mouse.y, targetMouse.y, LERP_SPEED);
-        draw(now);
-        requestAnimationFrame(animate);
-    };
-
-    requestAnimationFrame(animate);
 }
 
 initKineticGrid();

@@ -794,7 +794,6 @@ html[data-theme="dark"] .mobile-tab-bar {
     background-image: url('/images/kos-bg.jpg');
     background-size: cover;
     background-position: center;
-    background-attachment: fixed;
     color: #0f172a;
 }
 
@@ -832,14 +831,14 @@ html[data-theme="dark"] .mobile-tab-bar {
     max-width: 28.5rem;
     border-radius: 1.75rem;
     border: 1px solid rgb(255 255 255 / 62%);
-    background: rgb(255 255 255 / 68%);
+    background: rgb(255 255 255 / 72%);
     padding: 2rem 1.75rem;
     box-shadow:
-        0 24px 60px rgb(15 23 42 / 24%),
+        0 20px 48px rgb(15 23 42 / 22%),
         inset 0 1px 0 rgb(255 255 255 / 70%);
-    backdrop-filter: blur(22px) saturate(145%);
-    -webkit-backdrop-filter: blur(22px) saturate(145%);
-    animation: auth-panel-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    animation: auth-panel-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (min-width: 1024px) {

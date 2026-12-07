@@ -62,7 +62,7 @@ class StaffController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'lowercase', 'max:255', Rule::unique('users', 'email')],
+            'email' => ['required', 'email', 'regex:/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/', 'lowercase', 'max:255', Rule::unique('users', 'email')],
             'property_ids' => ['required', 'array', 'min:1'],
             'property_ids.*' => [
                 'required',

@@ -108,13 +108,14 @@ class ResidentPortalController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($resident->id)],
+            'email' => ['required', 'string', 'lowercase', 'email', 'regex:/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/', 'max:255', Rule::unique('users', 'email')->ignore($resident->id)],
             'whatsapp_number' => ['required', 'string', 'max:30'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Masukkan alamat email yang valid.',
+            'email.regex' => 'Email harus menyertakan domain yang valid (contoh: nama@gmail.com atau nama@domain.id).',
             'email.unique' => 'Email ini sudah digunakan akun lain.',
             'whatsapp_number.required' => 'Nomor WhatsApp wajib diisi.',
             'password.min' => 'Kata sandi baru minimal :min karakter.',

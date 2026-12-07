@@ -13,8 +13,8 @@
             >
                 <x-ui-icon :name="$item['icon']" class="h-5 w-5 shrink-0" />
                 <span data-navigation-link-label>{{ $item['label'] }}</span>
-                @if ($item['route'] === 'perlu_ditagih.index' && isset($unhandledRemindersCount) && $unhandledRemindersCount > 0)
-                    <span data-navigation-badge class="ml-auto rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">{{ $unhandledRemindersCount }}</span>
+                @if (!empty($item['badge']) && $item['badge'] > 0)
+                    <span data-navigation-badge class="ml-auto rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">{{ $item['badge'] }}</span>
                 @endif
             </a>
         @endforeach

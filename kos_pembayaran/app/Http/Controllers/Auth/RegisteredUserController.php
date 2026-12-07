@@ -28,13 +28,14 @@ class RegisteredUserController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'regex:/^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/', 'max:255', 'unique:users,email'],
             'whatsapp_number' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Masukkan alamat email yang valid.',
+            'email.regex' => 'Email harus menyertakan domain yang valid (contoh: nama@gmail.com atau nama@domain.id).',
             'email.unique' => 'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min' => 'Kata sandi harus memiliki minimal :min karakter.',

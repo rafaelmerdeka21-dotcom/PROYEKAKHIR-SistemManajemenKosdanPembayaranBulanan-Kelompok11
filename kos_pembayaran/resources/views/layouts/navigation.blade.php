@@ -3,6 +3,31 @@
     $isOwner = $user->isOwner();
     $isResident = $user->isResident();
 
+    $ownerPaymentBadge = 0;
+    $ownerResidentReportBadge = 0;
+    $ownerCleaningBadge = 0;
+    $ownerStaffReportBadge = 0;
+
+    if ($isOwner) {
+        $ownerPaymentBadge = $unhandledRemindersCount
+            ?? \App\Models\Invoice::whereIn('status', ['unpaid', 'partial', 'overdue'])
+                ->where('is_handled', false)
+                ->whereHas('tenancy.room.property', fn ($q) => $q->where('user_id', $user->id))
+                ->count();
+
+        $ownerResidentReportBadge = \App\Models\ResidentReport::whereNull('owner_reply')
+            ->whereHas('tenancy.room.property', fn ($q) => $q->where('user_id', $user->id))
+            ->count();
+
+        $ownerCleaningBadge = \App\Models\CleaningReport::where('cleaned_at', '>=', now()->startOfWeek()->toDateString())
+            ->whereHas('property', fn ($q) => $q->where('user_id', $user->id))
+            ->count();
+
+        $ownerStaffReportBadge = \App\Models\StaffReport::whereNull('owner_reply')
+            ->whereHas('property', fn ($q) => $q->where('user_id', $user->id))
+            ->count();
+    }
+
     $navigationGroups = $isOwner
         ? [
             'Utama' => [
@@ -13,13 +38,13 @@
                 ['label' => 'Penghuni terdaftar', 'icon' => 'group', 'route' => 'owner.residents.index', 'active' => ['owner.residents.*']],
             ],
             'Keuangan' => [
-                ['label' => 'Pembayaran', 'icon' => 'notifications_active', 'route' => 'perlu_ditagih.index', 'active' => ['perlu_ditagih.*']],
+                ['label' => 'Pembayaran', 'icon' => 'notifications_active', 'route' => 'perlu_ditagih.index', 'active' => ['perlu_ditagih.*'], 'badge' => $ownerPaymentBadge],
                 ['label' => 'Laporan keuangan', 'icon' => 'bar_chart', 'route' => 'reports.index', 'active' => ['reports.*']],
             ],
             'Lainnya' => [
-                ['label' => 'Laporan penghuni', 'icon' => 'campaign', 'route' => 'resident-reports.index', 'active' => ['resident-reports.*']],
-                ['label' => 'Laporan kebersihan', 'icon' => 'cleaning_services', 'route' => 'owner.cleaning.index', 'active' => ['owner.cleaning.*']],
-                ['label' => 'Laporan petugas', 'icon' => 'assignment_late', 'route' => 'owner.staff-reports.index', 'active' => ['owner.staff-reports.*']],
+                ['label' => 'Laporan penghuni', 'icon' => 'campaign', 'route' => 'resident-reports.index', 'active' => ['resident-reports.*'], 'badge' => $ownerResidentReportBadge],
+                ['label' => 'Laporan kebersihan', 'icon' => 'cleaning_services', 'route' => 'owner.cleaning.index', 'active' => ['owner.cleaning.*'], 'badge' => $ownerCleaningBadge],
+                ['label' => 'Laporan petugas', 'icon' => 'assignment_late', 'route' => 'owner.staff-reports.index', 'active' => ['owner.staff-reports.*'], 'badge' => $ownerStaffReportBadge],
             ],
             'Pengaturan' => [
                 ['label' => 'Pengaturan kos', 'icon' => 'tune', 'route' => 'settings.index', 'active' => ['settings.*']],

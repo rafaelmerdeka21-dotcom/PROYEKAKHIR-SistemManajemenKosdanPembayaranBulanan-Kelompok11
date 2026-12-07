@@ -45,7 +45,9 @@
                     name="email"
                     type="email"
                     value="{{ old('email') }}"
-                    placeholder="Masukkan alamat email Anda"
+                    placeholder="Contoh: nama@gmail.com"
+                    pattern="[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}"
+                    title="Masukkan email lengkap dengan domain (contoh: nama@gmail.com)"
                     autocomplete="username"
                     spellcheck="false"
                     required
