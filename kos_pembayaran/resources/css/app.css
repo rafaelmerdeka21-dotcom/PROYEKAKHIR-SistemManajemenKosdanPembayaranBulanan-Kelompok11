@@ -23,12 +23,12 @@
 
     html[data-theme="dark"] {
         color-scheme: dark;
-        --kosku-blue: #8db7ff;
+        --kosku-blue: #4a9eff;
         --kosku-navy: #d8e6ff;
-        --kosku-canvas: #0b1220;
-        --kosku-surface: #111b2e;
-        --kosku-muted: #1b2940;
-        --kosku-border: #334155;
+        --kosku-canvas: #161618;
+        --kosku-surface: #1e2025;
+        --kosku-muted: #262930;
+        --kosku-border: #333844;
         --kosku-text: #e2e8f0;
         --kosku-subtle: #a7b5ca;
         --kosku-spinner-track: #273853;
@@ -417,11 +417,23 @@ html {
 }
 
 .dashboard-canvas {
-    background-image: radial-gradient(ellipse at top right, #eaf1ff, var(--kosku-canvas) 52rem);
+    background: transparent;
+}
+
+.dashboard-shell main .bg-white {
+    background-color: rgb(255 255 255 / 84%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 html[data-theme="dark"] .dashboard-canvas {
-    background-image: radial-gradient(ellipse at top right, #142541, var(--kosku-canvas) 52rem);
+    background: transparent;
+}
+
+html[data-theme="dark"] .dashboard-shell main .bg-white {
+    background-color: rgb(30 32 37 / 82%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .brand-lockup {

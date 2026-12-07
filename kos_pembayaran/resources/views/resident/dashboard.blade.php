@@ -18,7 +18,9 @@
     <title>{{ $sectionTitles[$activeSection] }} · KosKu</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="relative min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+    <canvas data-kinetic-grid class="pointer-events-none fixed inset-0 z-0 h-full w-full" aria-hidden="true"></canvas>
+
     <div data-app-loader class="app-loader" role="status" aria-live="polite" aria-label="Memuat dashboard penghuni" hidden>
         <div class="app-loader__content">
             <x-brand-lockup />
@@ -27,7 +29,7 @@
         </div>
     </div>
 
-    <div data-dashboard-shell class="dashboard-shell min-h-screen">
+    <div data-dashboard-shell class="dashboard-shell relative z-10 min-h-screen">
         @include('resident.partials.navigation')
 
         <main class="dashboard-canvas min-h-screen min-w-0 px-4 pb-28 pt-24 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">

@@ -14,7 +14,9 @@
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+    <body class="relative min-h-screen bg-slate-50 font-sans text-slate-800 antialiased">
+        <canvas data-kinetic-grid class="pointer-events-none fixed inset-0 z-0 h-full w-full" aria-hidden="true"></canvas>
+
         <div
             data-app-loader
             class="app-loader"
@@ -30,7 +32,7 @@
             </div>
         </div>
 
-        <div data-dashboard-shell class="dashboard-shell min-h-screen">
+        <div data-dashboard-shell class="dashboard-shell relative z-10 min-h-screen">
             <a class="skip-link" href="#app-main">Lewati ke konten utama</a>
             @include('layouts.navigation')
 
