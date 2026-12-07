@@ -43,13 +43,22 @@
                 </a>
             </div>
 
-            <!-- Export CSV Button (FR-10) -->
+            <!-- Export CSV & Print PDF Buttons (FR-10) -->
             <a
                 href="{{ route('reports.export_csv', ['period' => $period, 'property_id' => $selectedProperty?->id]) }}"
                 class="h-10 px-4 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-semibold text-xs rounded-lg transition flex items-center gap-1.5 shadow-sm"
             >
                 <span class="material-symbols-outlined text-lg">download</span>
-                <span>Ekspor CSV</span>
+                <span>Ekspor Excel / CSV</span>
+            </a>
+            <a
+                href="{{ route('reports.print', ['period' => $period, 'property_id' => $selectedProperty?->id]) }}"
+                target="_blank"
+                rel="noopener"
+                class="h-10 px-4 bg-navy-900 hover:bg-blue-900 text-white font-semibold text-xs rounded-lg transition flex items-center gap-1.5 shadow-sm"
+            >
+                <span class="material-symbols-outlined text-lg">print</span>
+                <span>Cetak / PDF</span>
             </a>
         </div>
     </div>

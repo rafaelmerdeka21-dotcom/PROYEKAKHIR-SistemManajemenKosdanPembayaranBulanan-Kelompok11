@@ -130,6 +130,7 @@ Route::middleware(['auth', 'account.active', 'role:owner,staff'])->group(functio
         // 5. Laporan Pemasukan (FR-10)
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/laporan/ekspor-csv', [ReportController::class, 'exportCsv'])->name('reports.export_csv');
+        Route::get('/laporan/cetak-pdf', [ReportController::class, 'printPdf'])->name('reports.print');
 
         // 6. Pengaturan (FR-1, FR-2, FR-4, FR-5, FR-7)
         Route::get('/pengaturan', [SettingController::class, 'index'])->name('settings.index');

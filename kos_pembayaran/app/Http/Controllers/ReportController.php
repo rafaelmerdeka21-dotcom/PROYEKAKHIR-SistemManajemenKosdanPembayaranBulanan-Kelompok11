@@ -106,15 +106,23 @@ class ReportController extends Controller
     {
         $user = Auth::user();
         $properties = Property::where('user_id', $user->id)->where('is_active', true)->get();
-        $period = $request->query('period', Carbon::now()->format('Y-m'));
+        $period = (string) $request->query('period', Carbon::now()->format('Y-m'));
+        $propertyIds = $properties->modelKeys();
 
         $property = $this->resolveSelectedProperty($request, $properties);
 
         $invoices = Invoice::where('period', $period)
             ->where('status', '!=', 'void')
-            ->whereHas('tenancy.room', fn ($rq) => $rq->where('property_id', $property?->id ?? 0))
-            ->with(['tenancy.tenant', 'tenancy.room', 'paymentAllocations.payment'])
-            ->get();
+            ->whereHas('tenancy.room', function ($rq) use ($property, $propertyIds): void {
+                if ($property) {
+                    $rq->where('property_id', $property->id);
+                } else {
+                    $rq->whereIn('property_id', $propertyIds);
+                }
+            })
+            ->with(['tenancy.tenant', 'tenancy.room.property', 'paymentAllocations.payment'])
+            ->get()
+            ->sortBy(fn (Invoice $inv) => $inv->tenancy->room->number);
 
         $filename = 'laporan-kosku-' . ($property ? str()->slug($property->name) . '-' : '') . $period . '.csv';
 
@@ -126,15 +134,19 @@ class ReportController extends Controller
             'Expires' => '0',
         ];
 
-        $handle = fopen('php://output', 'w');
+        $stream = fopen('php://temp', 'r+');
+        fwrite($stream, "\xEF\xBB\xBF");
+        fwrite($stream, "sep=;\r\n");
 
-        // Output BOM for Excel UTF-8 compatibility
-        ob_start();
-        fputs($handle, "\xEF\xBB\xBF");
+        fputcsv($stream, ['LAPORAN PEMASUKAN KOSKU'], ';');
+        fputcsv($stream, ['Properti', $property ? $property->name : 'Semua Properti'], ';');
+        fputcsv($stream, ['Periode', InvoiceService::formatIndonesianPeriod($period)], ';');
+        fputcsv($stream, ['Tanggal Cetak', Carbon::now()->translatedFormat('d M Y, H:i')], ';');
+        fputcsv($stream, [], ';');
 
-        // Headers
-        fputcsv($handle, [
+        fputcsv($stream, [
             'No',
+            'Properti',
             'Kamar',
             'Penghuni',
             'Status',
@@ -142,28 +154,117 @@ class ReportController extends Controller
             'Terbayar (Rp)',
             'Sisa Tagihan (Rp)',
             'Jatuh Tempo',
-        ]);
+        ], ';');
 
         $no = 1;
-        foreach ($invoices as $inv) {
-            $paid = $inv->paidAmount();
-            $remaining = max(0, $inv->total - $paid);
+        $sumBilled = 0;
+        $sumPaid = 0;
+        $sumRemaining = 0;
 
-            fputcsv($handle, [
+        foreach ($invoices as $inv) {
+            $paid = (int) $inv->paidAmount();
+            $remaining = max(0, (int) $inv->total - $paid);
+            $sumBilled += (int) $inv->total;
+            $sumPaid += $paid;
+            $sumRemaining += $remaining;
+
+            fputcsv($stream, [
                 $no++,
+                $inv->tenancy->room->property->name,
                 $inv->tenancy->room->number,
                 $inv->tenancy->tenant->name,
                 $inv->status_label,
-                $inv->total,
+                (int) $inv->total,
                 $paid,
                 $remaining,
                 Carbon::parse($inv->due_date)->format('d/m/Y'),
-            ]);
+            ], ';');
         }
 
-        fclose($handle);
-        $content = ob_get_clean();
+        fputcsv($stream, [
+            '',
+            '',
+            '',
+            'TOTAL',
+            '',
+            $sumBilled,
+            $sumPaid,
+            $sumRemaining,
+            '',
+        ], ';');
+
+        rewind($stream);
+        $content = stream_get_contents($stream) ?: '';
+        fclose($stream);
 
         return response($content, 200, $headers);
+    }
+
+    public function printPdf(Request $request): View
+    {
+        $user = Auth::user();
+        $properties = Property::where('user_id', $user->id)->where('is_active', true)->get();
+        $selectedProperty = $this->resolveSelectedProperty($request, $properties);
+
+        $period = (string) $request->query('period', Carbon::now()->format('Y-m'));
+        try {
+            $periodDate = Carbon::createFromFormat('Y-m', $period)->startOfMonth();
+        } catch (\Exception $e) {
+            $periodDate = Carbon::now()->startOfMonth();
+            $period = $periodDate->format('Y-m');
+        }
+
+        $startOfMonth = $periodDate->copy()->startOfMonth()->format('Y-m-d');
+        $endOfMonth = $periodDate->copy()->endOfMonth()->format('Y-m-d');
+        $propertyIds = $properties->modelKeys();
+
+        $confirmedCashIncome = Payment::where('status', 'confirmed')
+            ->whereBetween('paid_at', [$startOfMonth, $endOfMonth])
+            ->whereHas('tenancy.room', function ($q) use ($selectedProperty, $propertyIds): void {
+                if ($selectedProperty) {
+                    $q->where('property_id', $selectedProperty->id);
+                } else {
+                    $q->whereIn('property_id', $propertyIds);
+                }
+            })
+            ->sum('amount');
+
+        $invoices = Invoice::where('period', $period)
+            ->where('status', '!=', 'void')
+            ->whereHas('tenancy.room', function ($q) use ($selectedProperty, $propertyIds): void {
+                if ($selectedProperty) {
+                    $q->where('property_id', $selectedProperty->id);
+                } else {
+                    $q->whereIn('property_id', $propertyIds);
+                }
+            })
+            ->with(['tenancy.tenant', 'tenancy.room.property', 'items', 'paymentAllocations.payment'])
+            ->get()
+            ->sortBy(fn (Invoice $inv) => $inv->tenancy->room->number);
+
+        $totalBilled = (int) $invoices->sum('total');
+        $totalPaid = (int) $invoices->sum(fn (Invoice $inv) => $inv->paidAmount());
+        $totalUncollected = max(0, $totalBilled - $totalPaid);
+
+        $totalPenalties = 0;
+        foreach ($invoices as $inv) {
+            foreach ($inv->items as $item) {
+                if ($item->type === 'penalty') {
+                    $totalPenalties += max(0, (int) $item->amount - (int) $item->waived_amount);
+                }
+            }
+        }
+
+        return view('reports.print', [
+            'owner' => $user,
+            'selectedProperty' => $selectedProperty,
+            'period' => $period,
+            'confirmedCashIncome' => (int) $confirmedCashIncome,
+            'totalBilled' => $totalBilled,
+            'totalPaid' => $totalPaid,
+            'totalUncollected' => $totalUncollected,
+            'totalPenalties' => $totalPenalties,
+            'invoices' => $invoices,
+        ]);
     }
 }
